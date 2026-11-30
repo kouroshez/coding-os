@@ -5,18 +5,17 @@ swimlane: infra
 kind: bug
 epic: null
 labels: [ready]
-status: "in_progress"
+status: complete
 priority: P2
 appetite: 1d
 created: 2026-11-30
 started: 2026-11-29
-completed: null
+completed: 2026-11-29
 agent_session: ses-claude-20261125-165238-7b8d
 depends_on: []
 blocked_by: []
 references: []
 ---
-
 # TASK-1143: fix(docs): doc-lint reads links like the stripper; no dead CodeStyle.md links at the source
 
 **Outcome (one sentence):** cos doc-lint and the scaffold link stripper agree on what is a link (images and ~~~ fences included), no template page links the missing CodeStyle.md, and state-files.md makes no unverified claim about the allow rule.
@@ -36,3 +35,5 @@ audit_doc_links.py flags ![alt](missing.png) and a link inside a ~~~ fence as BR
 
 ## Work Log
 - 2026-11-30 [claude]: commit 2ee49f7edb — fix(docs): doc-lint skips ~~~ fences; missing images keep alt text; no dead style-guide links
+- 2026-11-30 [claude]: commit 5c01fece33 — fix(cli): a dangling image with empty alt text is stripped too; localized page lints clean
+- 2026-11-30 [claude]: Status transitioned to complete via cos task-done.
