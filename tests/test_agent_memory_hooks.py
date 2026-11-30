@@ -13,6 +13,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 LINK_HOOK = ROOT / "src" / "adapters" / "claude" / "hooks" / "ensure-agent-memory-link.sh"
 PRIME_HOOK = ROOT / "src" / "adapters" / "codex" / "hooks" / "prime-memory-codex.sh"
@@ -20,7 +22,7 @@ PRIME_HOOK = ROOT / "src" / "adapters" / "codex" / "hooks" / "prime-memory-codex
 
 def _repo(tmp_path: Path, name: str = "my.app") -> Path:
     repo = tmp_path / name
-    repo.mkdir()
+    repo.mkdir(parents=True)
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     return repo.resolve()
 
@@ -53,12 +55,20 @@ def test_link_maps_dots_in_the_path_like_claude_does(tmp_path: Path) -> None:
     assert Path(os.readlink(link)) == repo / ".agents" / "memory"
 
 
-def test_link_maps_underscores_and_spaces_like_claude_does(tmp_path: Path) -> None:
-    repo = _repo(tmp_path, "my_app v2")
+@pytest.mark.parametrize(
+    ("leaf", "expected_tail"),
+    [
+        # A dir Claude Code created for ~/.claude/spares/spare-eEwSTi, user name replaced by x.
+        ("x/.claude/spares/spare-eEwSTi", "-x--claude-spares-spare-eEwSTi"),
+        ("my_app v2", "-my-app-v2"),
+    ],
+)
+def test_link_names_the_dir_claude_code_uses(tmp_path: Path, leaf: str, expected_tail: str) -> None:
+    repo = _repo(tmp_path, leaf)
     home = tmp_path / "home"
     assert _run(LINK_HOOK, repo, {"HOME": str(home)}).returncode == 0
-    link = home / ".claude" / "projects" / _slug(repo) / "memory"
-    assert link.is_symlink() and "_" not in link.parent.name and " " not in link.parent.name
+    (link,) = (home / ".claude" / "projects").glob("*/memory")
+    assert link.is_symlink() and link.parent.name.endswith(expected_tail)
 
 
 def test_link_migrates_existing_notes_without_clobbering_the_repo(tmp_path: Path) -> None:
