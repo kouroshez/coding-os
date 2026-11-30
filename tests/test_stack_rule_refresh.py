@@ -13,6 +13,7 @@ import pytest
 
 from cli import _localize_links as localize_mod
 from cli._localize_links import delocalize, localize
+from cli._managed_manifest import _digest
 from cli._update_manifest import TEMPLATES_DIR, _scan_project_assets
 from cli.update import _retire_template_mirror
 
@@ -191,7 +192,10 @@ def test_a_legacy_overlay_rule_copy_stays_a_copy(
     assert not rule.is_symlink() and rule.read_text(encoding="utf-8") == "overlay rule\n"
 
 
-def test_cos_update_keeps_an_untouched_rule_managed_and_an_edited_one(tmp_path: Path) -> None:
+RULE_KEY = ".claude/rules/fastapi-backend.md"
+
+
+def test_cos_update_refreshes_an_untouched_rule_and_keeps_an_edited_one(tmp_path: Path) -> None:
     from click.testing import CliRunner
 
     from cli.main import cli
@@ -209,14 +213,21 @@ def test_cos_update_keeps_an_untouched_rule_managed_and_an_edited_one(tmp_path: 
         "--no-register",
     ]
     assert CliRunner().invoke(cli, init).exit_code == 0
+    assert not (project / ".coding-os" / "src").exists()
     rule = project / ".claude" / "rules" / "fastapi-backend.md"
-    before = rule.read_text(encoding="utf-8")
+    template_text = rule.read_text(encoding="utf-8")
+
+    # What a template change leaves behind: an untouched copy of the old text.
+    manifest_file = project / ".coding-os" / "managed-files.json"
+    rule.write_text("template v-old\n", encoding="utf-8")
+    body = json.loads(manifest_file.read_text(encoding="utf-8"))
+    body["entries"][RULE_KEY]["sha256"] = _digest(rule)
+    manifest_file.write_text(json.dumps(body), encoding="utf-8")
 
     assert CliRunner().invoke(cli, ["update", "-d", str(project)]).exit_code == 0
-    assert rule.read_text(encoding="utf-8") == before
-    assert (
-        localize_mod._load_manifest(project)[".claude/rules/fastapi-backend.md"]["kind"] == "copy"
-    )
+    assert rule.read_text(encoding="utf-8") == template_text
+    entry = localize_mod._load_manifest(project)[RULE_KEY]
+    assert entry["kind"] == "copy" and entry["sha256"] == _digest(rule)
 
     rule.write_text("my rule\n", encoding="utf-8")
     assert CliRunner().invoke(cli, ["update", "-d", str(project)]).exit_code == 0

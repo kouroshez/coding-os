@@ -835,6 +835,10 @@ clone can follow a link, so its rules are copied once and stay the project's.)
   never adds a stack rule (its diff skips links into `src/templates/`), because
   a missing one is indistinguishable from one the project removed on purpose.
 
+`cos update --dry-run` lists no stack-rule work: the refresh is the link round
+trip, which a dry run skips. `cos remove-stack` deletes the stack's rules,
+edited or not; copy an edited rule elsewhere first.
+
 Installs from before this kept a byte-exact mirror under
 `.coding-os/src/templates/<stack>/`. `cos update` uses it one last time: a copy
 equal to its mirror (or to the template) becomes a link, any other is the
