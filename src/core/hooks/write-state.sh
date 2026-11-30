@@ -25,17 +25,19 @@ if [[ "$STATE_FILE_INPUT" == -* ]]; then
   exit 2
 fi
 
-# Markers only: agents run this without a prompt, so it may write nothing but a
-# dot-named marker under $COS_AGENT_DIR (panels included). The state root beside
-# it holds the database, settings and the hook allowlist.
+# Markers only: agents run this without a prompt, so it writes only the markers it
+# exists for, under $COS_AGENT_DIR (panels included). Hook-owned files beside them
+# (review requests, dispatch results, audit logs) and the state root stay out of reach.
 _refuse() {
   echo "write-state.sh: refused '$STATE_FILE_INPUT': $1 (it writes markers under ${COS_AGENT_DIR:-the agent dir} only)." >&2
   exit 2
 }
 [[ "/$STATE_FILE_INPUT/" == */../* ]] && _refuse "a '..' path"
 STATE_FILE="$(cos_state_path "$STATE_FILE_INPUT")"
-[[ "$(basename "$STATE_FILE")" == .[!.]* ]] || _refuse "not a dot-named marker"
-[[ "$(basename "$STATE_FILE")" == *[.-]log ]] && _refuse "an audit log"
+_NAME="$(basename "$STATE_FILE")"
+[[ "$_NAME" == .[!.]* && " $COS_PER_PANEL_FILES .model .swimlane " == *" $_NAME "* ]] \
+  || _refuse "not a marker this script writes"
+[[ "$_NAME" == .doc-anchor || "$VALUE" != *[$'\n\r']* ]] || _refuse "a multi-line value (only .doc-anchor lists lines)"
 [[ -n "${COS_AGENT_DIR:-}" ]] || _refuse "no agent dir"
 mkdir -p "$COS_AGENT_DIR" 2>/dev/null || true
 [[ -z "${COS_PANEL_DIR:-}" ]] || mkdir -p "$COS_PANEL_DIR" 2>/dev/null || true
@@ -70,8 +72,10 @@ _TMP="$(mktemp "${STATE_FILE}.tmp.XXXXXX")"
 # memory-check, zoom, anti-ambiguity). Record each such write as an append-only,
 # per-session line so the bypass is visible (banner bypasses=N) and auditable
 # (retro) rather than a silent free pass. Fire-and-forget — never break the write.
-if [[ "$(basename "$STATE_FILE_INPUT")" == ".thinking_os-gate" && ( "$VALUE" == "CLEAR 1" || "$VALUE" == "CLEAR 1 "* ) ]]; then
-  _JUSTIF="${VALUE#CLEAR 1}"; _JUSTIF="${_JUSTIF# }"
+# Parsed by whitespace fields, as check-state.sh reads the gate.
+read -r _LEVEL _DIMS _JUSTIF <<< "$VALUE" || true
+if [[ "$_NAME" == ".thinking_os-gate" && "$_LEVEL" == CLEAR && "$_DIMS" == 1 ]]; then
+  _JUSTIF="${_JUSTIF//$'\t'/ }"
   _LOG="$(dirname "$STATE_FILE")/.clear1-bypass-log"
   [[ -L "$_LOG" ]] || printf '%s\t%s\n' "$SESSION_ID" "${_JUSTIF:-(no justification given)}" \
     >> "$_LOG" 2>/dev/null || true

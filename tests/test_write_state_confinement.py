@@ -44,9 +44,13 @@ def state(tmp_path: Path) -> Path:
         "{state}/disabled-hook-scripts",
         "{state}/.last-verify.json",
         "{state}/claude/.clear1-bypass-log",
+        "{state}/claude/panels/p1/.native-reviews.jsonl",
+        "{state}/claude/.dispatch-results",
+        "{state}/claude/.board-cursor",
     ],
 )
 def test_anything_but_an_agent_marker_is_refused(state: Path, tmp_path: Path, target: str) -> None:
+    (state / "claude" / "panels" / "p1").mkdir(parents=True)
     result = _write(state, target.format(tmp=tmp_path, state=state))
 
     assert result.returncode == 2, result.stderr
@@ -62,7 +66,7 @@ def test_an_agent_dir_outside_the_state_root_is_refused(state: Path, agent: str)
 
 
 def test_a_multi_line_doc_anchor_is_written(state: Path) -> None:
-    """docs-first-protocol writes one docs/ path per line; the hook allowlist is out of reach anyway."""
+    """docs-first-protocol writes one docs/ path per line."""
     assert _write(state, ".doc-anchor", "docs/a.md\ndocs/b.md").returncode == 0
     (anchor,) = (state / "claude").rglob(".doc-anchor")
     assert anchor.read_text().endswith("docs/a.md\ndocs/b.md\n")
@@ -71,3 +75,15 @@ def test_a_multi_line_doc_anchor_is_written(state: Path) -> None:
 def test_a_marker_is_written(state: Path) -> None:
     assert _write(state, ".model").returncode == 0
     assert (state / "claude" / ".model").read_text().endswith(" v\n")
+
+
+def test_a_multi_line_value_on_any_other_marker_is_refused(state: Path) -> None:
+    assert _write(state, ".model", "x\ny").returncode == 2
+    assert not (state / "claude" / ".model").exists()
+
+
+@pytest.mark.parametrize("gate", ["CLEAR 1 why", "CLEAR  1 why", "CLEAR\t1 why"])
+def test_every_spelling_of_a_clear_1_gate_is_logged(state: Path, gate: str) -> None:
+    assert _write(state, ".thinking_os-gate", gate).returncode == 0
+    (log,) = (state / "claude").rglob(".clear1-bypass-log")
+    assert log.read_text().endswith("\twhy\n")

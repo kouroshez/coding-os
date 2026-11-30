@@ -101,42 +101,35 @@ class TestHookSyntax:
 
 
 class TestStateRoundTrip:
-    def test_write_and_read_state(self, tmp_path: Path) -> None:
+    @staticmethod
+    def _write(tmp_path: Path, value: str, panel: Path | None = None) -> Path:
         state_dir = tmp_path / ".coding-os"
-        state_dir.mkdir()
-        state_file = state_dir / ".thinking_os-gate"
-
-        # Write state
+        agent_dir = state_dir / "claude"
+        env = {**os.environ, "COS_STATE_DIR": str(state_dir), "COS_AGENT_DIR": str(agent_dir)}
+        env.pop("COS_PANEL_DIR", None)
+        if panel is not None:
+            env["COS_PANEL_DIR"] = str(panel)
+        state_dir.mkdir(exist_ok=True)
         result = subprocess.run(
-            ["bash", str(HOOKS_DIR / "write-state.sh"), str(state_file), "CLEAR 1"],
+            ["bash", str(HOOKS_DIR / "write-state.sh"), ".thinking_os-gate", value],
             capture_output=True,
             text=True,
             cwd=str(tmp_path),
-            timeout=10,
-        )
-        assert result.returncode == 0
-        assert state_file.exists()
-
-        content = state_file.read_text().strip()
-        # write-state.sh prepends session id; content should end with the value
-        assert "CLEAR 1" in content
-
-    def test_creates_parent_dir(self, tmp_path: Path) -> None:
-        """write-state.sh creates intermediate parent dirs (per TASK-035 panel
-        routing — writes to $COS_PANEL_DIR which may not exist yet on the
-        first write of a fresh panel). Behaviour change from the historic
-        "fail when parent missing" contract; covered by panel isolation tests."""
-        state_file = tmp_path / "deep" / "nested" / "state"
-        result = subprocess.run(
-            ["bash", str(HOOKS_DIR / "write-state.sh"), str(state_file), "TEST"],
-            capture_output=True,
-            text=True,
-            cwd=str(tmp_path),
+            env=env,
             timeout=10,
         )
         assert result.returncode == 0, result.stderr
-        assert state_file.exists()
-        assert "TEST" in state_file.read_text()
+        (gate,) = (panel or agent_dir).rglob(".thinking_os-gate")
+        return gate
+
+    def test_write_and_read_state(self, tmp_path: Path) -> None:
+        # write-state.sh prepends session id; content should end with the value
+        assert self._write(tmp_path, "CLEAR 1").read_text().strip().endswith("CLEAR 1")
+
+    def test_creates_parent_dir(self, tmp_path: Path) -> None:
+        """A fresh panel's dir may not exist on its first write; write-state.sh creates it."""
+        panel = tmp_path / ".coding-os" / "claude" / "panels" / "new"
+        assert "TEST" in self._write(tmp_path, "TEST", panel=panel).read_text()
 
 
 class TestHookScriptPaths:
