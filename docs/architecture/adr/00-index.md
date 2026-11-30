@@ -14,11 +14,11 @@
 - [ADR-0008: Design module — reserve a future visual design surface before it ships](0008-design-module.md) — `ssot:true` · updated 2026-06-15
 - [ADR-0009: New-project flow is a single-screen Composer, not a step wizard](0009-new-project-composer.md) — `ssot:true` · updated 2026-06-15
 - [ADR-0011: Cross-adapter orchestration lives in core; P8 is not the blocker](0011-cross-adapter-orchestration-seam.md) — `ssot:true` · updated 2026-06-19
-- [ADR-0010: Consumer distribution needs a version gate before the first real consumer](0010-consumer-distribution-version-gate.md) — `ssot:true` · updated 2026-06-19
 - [ADR-0012: A lighthouse consumer (streamos) breaks the dogfood monoculture](0012-lighthouse-consumer-breaks-the-dogfood-monoculture.md) — `ssot:true` · updated 2026-06-20
 - [ADR-0013: PR-mode multi-agent git workflow is consumer-only; coding-os stays trunk](0013-pr-mode-multi-agent-git-workflow-consumer-only.md) — `ssot:true` · updated 2026-06-22
 - [ADR-0014: Unified graph-gate — a verifiable, consumer-facing dependency check before edits](0014-unified-graph-gate-enforced-dependency-check-before-edit.md) — `ssot:true` · updated 2026-06-25
 - [ADR-0015: Kernel scope boundaries — capabilities we deliberately will not build](0015-kernel-scope-boundaries-deliberately-excluded-capabilities.md) — `ssot:true` · updated 2026-06-28
-- [ADR-0016: Gated skill-evolution — extend the existing learning loop, do not build a training stack](0016-gated-skill-evolution-roadmap-extend-not-build.md) — `ssot:true` · updated 2026-07-23
+- [ADR-0010: Consumer distribution needs a version gate before the first real consumer](0010-consumer-distribution-version-gate.md) — `ssot:true` · updated 2026-10-24
+- [ADR-0016: Gated skill-evolution — extend the existing learning loop, do not build a training stack](0016-gated-skill-evolution-roadmap-extend-not-build.md) — `ssot:true` · updated 2026-10-24
 
 <!-- END auto-index -->

@@ -34,7 +34,6 @@ Read next: any of the entries below.
 ### Engineering (49)
 
 - [Template Location — In-Repo Files vs In-CLI vs Hybrid](templates-location-analysis.md) — `ssot:true` · updated 2026-04-18
-- [Rules Loading — How `src/core/rules/*.md` Actually Become Active](rules-loading.md) — `ssot:true` · updated 2026-04-18
 - [State Files — Design, Ownership, and Multi-Agent Isolation](state-files.md) — `ssot:true` · updated 2026-04-18
 - [Template Enforcement — `enforce-template.sh`](template-enforcement.md) — `ssot:true` · updated 2026-04-18
 - [Bash 5.3.9 + Heredoc Deadlock — Forensics & Discipline](bash-heredoc-deadlock.md) — `ssot:true` · updated 2026-04-25
@@ -75,12 +74,13 @@ Read next: any of the entries below.
 - [Graph-OS Final Verification Round (2026-10-07)](graph-os-polyglot-audit-2026-10-07-final-round.md) — `ssot:false` · updated 2026-10-07
 - [Graph-OS Query Guide](graph_os-queries.md) — `ssot:true` · updated 2026-10-24
 - [Hooks Reference — Every Hook, Every Category](hooks-reference.md) — `ssot:true` · updated 2026-10-24
-- [Test Governance — Multi-Agent-Safe, Laptop-Safe Suite Execution](test-governance.md) — `ssot:true` · updated 2026-10-24
 - [Skill Architecture — Fundamentals + Stack Specialization](skill-architecture.md) — `ssot:true` · updated 2026-10-24
 - [Config Composition — per-stack `.coding-os/` merge at `cos init`](config-composition.md) — `ssot:true` · updated 2026-11-23
 - [Task-Mode Matrix — Persona-Aware Enforcement](task-mode-matrix.md) — `ssot:false` · updated 2026-11-23
 - [Transparency Banner — How the Banner and Board Lines Are Produced](transparency-banner.md) — `ssot:true` · updated 2026-11-25
 - [Project Anatomy — Polyglot Coexistence Contract](project-anatomy.md) — `ssot:true` · updated 2026-11-25
+- [Rules Loading — How a Rule Reaches Each Agent](rules-loading.md) — `ssot:true` · updated 2026-11-26
+- [Test Governance — Multi-Agent-Safe, Laptop-Safe Suite Execution](test-governance.md) — `ssot:true` · updated 2026-11-26
 - [Harness Loading & Single-Source Audit — November 2026](harness-loading-audit-2026-11.md) — `ssot:true` · updated 2026-11-26
 
 <!-- END auto-index -->
