@@ -50,7 +50,7 @@ _SOURCED_LIBRARY = "cos-env.sh"
 # [`path`](target) in two, so a dangling one survived localization.
 _SEGMENT = re.compile(
     r"(?P<fence>```.*?```|~~~.*?~~~|<!--.*?-->)"
-    r"|(?P<link>!?\[(?P<text>(?:[^\]\n`]|`[^`\n]*`)+)\]\((?P<target>[^)\s]+)\))"
+    r"|(?P<link>!?\[(?P<text>(?:[^\]\n`]|`[^`\n]*`)*)\]\((?P<target>[^)\s]+)\))"
     r"|(?P<code>``[^\n]*?``|`[^`\n]*`)",
     re.S,
 )

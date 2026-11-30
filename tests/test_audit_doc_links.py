@@ -255,3 +255,21 @@ class TestAgentPages:
     def test_an_install_tree_is_not_linted(self, tmp_path: Path) -> None:
         page = self._project(tmp_path, managed=False)
         assert page.resolve() not in audit._gather_md_files()
+
+
+def test_a_localized_page_lints_clean_and_a_written_one_does_not(tmp_path: Path) -> None:
+    from cli._localize_links import _unlink_missing
+
+    shipped = tmp_path / "shipped.md"
+    shipped.write_text("![logo](missing.png)\n![](gone.png)\n~~~\n[c](gone.md)\n~~~\n")
+    written = tmp_path / "written.md"
+    written.write_text("![logo](missing.png)\n")
+    _unlink_missing(shipped, tmp_path)
+    audit._set_root(tmp_path)
+    try:
+        shipped_findings = audit._check_links(shipped, {})
+        written_findings = audit._check_links(written, {})
+    finally:
+        audit._set_root(_REPO)
+    assert not [f for f in shipped_findings if f[0].startswith("BROKEN")]
+    assert ("BROKEN-FILE", "written.md -> missing.png") in written_findings
