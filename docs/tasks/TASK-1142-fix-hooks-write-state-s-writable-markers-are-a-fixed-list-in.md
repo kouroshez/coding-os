@@ -36,3 +36,4 @@ Attacker: an agent running write-state.sh through the prompt-free allow rule. As
 - 2026-11-30 [claude]: commit 308cacc78b — fix(hooks): write-state's writable markers are a fixed list; no append through a hard-linked log
 - 2026-11-30 [claude]: commit 8a2bb4ebfb — fix(hooks): write-state appends its bypass log only to a plain one-link file
 - 2026-11-30 [claude]: Status transitioned to complete via cos task-done.
+- 2026-11-30 [claude]: commit 5a3cb54c5a — docs(tasks): close TASK-1136, 1137, 1139 and 1142 with their work logs

@@ -47,7 +47,7 @@ _FAIL_CATEGORIES = {"BROKEN-FILE", "BROKEN-ANCHOR", "DEAD-NEXT-LINK", "SYMLINK-D
 
 _LINK = re.compile(r"\[([^\]]*?)\]\(([^)]+?)\)")
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.M)
-_FENCE = re.compile(r"```.*?```", re.S)
+_FENCE = re.compile(r"```.*?```|~~~.*?~~~", re.S)
 _INLINE_CODE = re.compile(r"`[^`\n]+`")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.S)
 

@@ -66,8 +66,9 @@ class TestStripForLinks:
         out = audit._strip_for_links("see `[x](y)` here")
         assert "[x](y)" not in out
 
-    def test_blanks_fenced_block(self):
-        out = audit._strip_for_links("```\n[x](y)\n```")
+    @pytest.mark.parametrize("fence", ["```", "~~~"])
+    def test_blanks_fenced_block(self, fence):
+        out = audit._strip_for_links(f"{fence}\n[x](y)\n{fence}")
         assert "[x](y)" not in out
 
     def test_blanks_html_comment(self):

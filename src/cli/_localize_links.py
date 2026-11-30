@@ -50,7 +50,7 @@ _SOURCED_LIBRARY = "cos-env.sh"
 # [`path`](target) in two, so a dangling one survived localization.
 _SEGMENT = re.compile(
     r"(?P<fence>```.*?```|~~~.*?~~~|<!--.*?-->)"
-    r"|(?P<link>\[(?P<text>(?:[^\]\n`]|`[^`\n]*`)+)\]\((?P<target>[^)\s]+)\))"
+    r"|(?P<link>!?\[(?P<text>(?:[^\]\n`]|`[^`\n]*`)+)\]\((?P<target>[^)\s]+)\))"
     r"|(?P<code>``[^\n]*?``|`[^`\n]*`)",
     re.S,
 )
@@ -206,7 +206,8 @@ def _unalias_shared_skills(project: Path, entries: dict[str, dict]) -> None:
 def _unlink_missing(copy: Path, project: Path) -> None:
     # A copied page keeps links written for the coding-os tree. One whose target
     # this project lacks would send the agent to a file that is not there, so it
-    # becomes its plain text. Code spans and fences are examples, left as written.
+    # becomes its plain text (an image, its alt text). Code spans and fences are
+    # examples, left as written.
     if copy.is_dir():
         # _templates hold placeholder links on purpose; doc-lint skips them too.
         pages = sorted(p for p in copy.rglob("*.md") if "_templates" not in p.parts)
@@ -216,9 +217,8 @@ def _unlink_missing(copy: Path, project: Path) -> None:
         base = page.parent
 
         def _text_if_missing(match: re.Match[str], base: Path = base) -> str:
-            image = match.start() > 0 and match.string[match.start() - 1] == "!"
-            if match.group("link") is None or image:
-                return match.group(0)  # a fence, comment, code span or image: kept as written
+            if match.group("link") is None:
+                return match.group(0)  # a fence, comment or code span: kept as written
             target = unquote(match.group("target").split("#", 1)[0])
             if not target or "://" in target or target.startswith(("/", "mailto:")):
                 return match.group(0)

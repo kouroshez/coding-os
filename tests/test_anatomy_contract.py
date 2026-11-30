@@ -110,7 +110,7 @@ def test_anatomy_conventions_subsections(anatomy_path: Path) -> None:
 @pytest.mark.parametrize(
     "anatomy_path", _stack_anatomy_files(), ids=lambda p: p.relative_to(REPO_ROOT).as_posix()
 )
-def test_anatomy_boundary_section_links_yaml(anatomy_path: Path) -> None:
+def test_anatomy_boundary_section_names_merged_yaml(anatomy_path: Path) -> None:
     body = _read(anatomy_path)
     # § 1 Boundary must name .coding-os/scaffold-boundary.yaml (SSOT) — no
     # duplicated field tables (over-fix per audit).
