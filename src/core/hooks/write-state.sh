@@ -9,7 +9,7 @@
 # Path routing — when <state-file> resolves (by basename) to a per-panel
 # file in $COS_PER_PANEL_FILES, the write is redirected to $COS_PANEL_DIR
 # so two panels of the same agent don't trample each other. Files NOT in
-# the allowlist (e.g. .model, .swimlane) keep the legacy $COS_AGENT_DIR
+# that routing list (e.g. .model, .swimlane) keep the legacy $COS_AGENT_DIR
 # semantics. The routing helper cos_state_path is the SSOT for this
 # decision — see src/core/hooks/cos-env.sh.
 set -euo pipefail
@@ -80,6 +80,9 @@ read -r _LEVEL _DIMS _JUSTIF <<< "$VALUE" || true
 if [[ "$_NAME" == ".thinking_os-gate" && "$_LEVEL" == CLEAR && "$_DIMS" == 1 ]]; then
   _JUSTIF="${_JUSTIF//$'\t'/ }"
   _LOG="$(dirname "$STATE_FILE")/.clear1-bypass-log"
-  [[ -L "$_LOG" || -n "$(find "$_LOG" -maxdepth 0 -links +1 2>/dev/null)" ]] || printf '%s\t%s\n' "$SESSION_ID" "${_JUSTIF:-(no justification given)}" \
-    >> "$_LOG" 2>/dev/null || true
+  # Absent, or a plain file with one link: never append through a link or a FIFO.
+  if [[ ! -e "$_LOG" && ! -L "$_LOG" ]] \
+    || [[ -f "$_LOG" && ! -L "$_LOG" && -z "$(find "$_LOG" -maxdepth 0 -links +1 2>/dev/null)" ]]; then
+    printf '%s\t%s\n' "$SESSION_ID" "${_JUSTIF:-(no justification given)}" >> "$_LOG" 2>/dev/null || true
+  fi
 fi

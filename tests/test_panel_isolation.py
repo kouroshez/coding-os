@@ -14,6 +14,8 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 HOOKS_DIR = REPO_ROOT / "src" / "core" / "hooks"
 WRITE_STATE = HOOKS_DIR / "write-state.sh"
@@ -93,16 +95,8 @@ def test_two_panels_independent_gate(tmp_path: Path) -> None:
 
 def test_panel_cognitive_files_route_to_panel_dir(tmp_path: Path) -> None:
     env = _panel_env(tmp_path, "panel-cog")
-    per_panel = [
-        ".thinking_os-gate",
-        ".task-current",
-        ".active-skill",
-        ".doc-anchor",
-        ".zoom-checkpoint",
-        ".active-formula",
-        ".task-mode",
-    ]
-    for name in per_panel:
+    written = [".thinking_os-gate", ".task-current", ".doc-anchor", ".zoom-checkpoint"]
+    for name in written:
         _write(env, name, "v")
         assert (Path(env["COS_PANEL_DIR"]) / name).exists(), (
             f"{name} should live in panel dir, not agent dir"
@@ -110,6 +104,19 @@ def test_panel_cognitive_files_route_to_panel_dir(tmp_path: Path) -> None:
         assert not (Path(env["COS_AGENT_DIR"]) / name).exists(), (
             f"{name} must NOT spill into shared agent dir"
         )
+
+
+@pytest.mark.parametrize("name", [".active-skill", ".active-formula", ".task-mode"])
+def test_hook_owned_markers_route_to_panel_dir(tmp_path: Path, name: str) -> None:
+    env = _panel_env(tmp_path, "panel-hook")
+    routed = subprocess.run(
+        ["bash", "-c", f"source '{COS_ENV}' 2>/dev/null; cos_state_path {name}"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert routed == str(Path(env["COS_PANEL_DIR"]) / name)
 
 
 def test_shared_files_stay_shared(tmp_path: Path) -> None:

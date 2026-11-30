@@ -91,15 +91,23 @@ def test_every_spelling_of_a_clear_1_gate_is_logged(state: Path, gate: str) -> N
     assert log.read_text().endswith("\twhy\n")
 
 
-def test_the_environment_cannot_widen_the_marker_list(state: Path) -> None:
+@pytest.mark.parametrize("name", [".zshrc", ".dispatch-results"])
+def test_the_environment_cannot_widen_the_marker_list(state: Path, name: str) -> None:
     env = {**os.environ, "COS_STATE_DIR": str(state), "COS_AGENT_DIR": str(state / "claude")}
-    env.update(COS_PER_PANEL_FILES=".zshrc")
+    env.update(COS_PER_PANEL_FILES=name)
     env.pop("COS_PANEL_DIR", None)
     result = subprocess.run(
-        ["bash", str(HOOK), ".zshrc", "v"], capture_output=True, text=True, env=env, timeout=20
+        ["bash", str(HOOK), name, "v"], capture_output=True, text=True, env=env, timeout=20
     )
     assert result.returncode == 2
-    assert not list(state.rglob(".zshrc"))
+    assert not list(state.rglob(name))
+
+
+def test_a_fifo_bypass_log_never_blocks_the_write(state: Path) -> None:
+    assert _write(state, ".thinking_os-gate", "COMPLICATED 2").returncode == 0
+    (gate,) = (state / "claude").rglob(".thinking_os-gate")
+    os.mkfifo(gate.parent / ".clear1-bypass-log")
+    assert _write(state, ".thinking_os-gate", "CLEAR 1 why").returncode == 0
 
 
 def test_a_hard_linked_bypass_log_is_never_appended(state: Path, tmp_path: Path) -> None:
