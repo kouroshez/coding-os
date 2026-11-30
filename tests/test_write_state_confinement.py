@@ -47,6 +47,8 @@ def state(tmp_path: Path) -> Path:
         "{state}/claude/panels/p1/.native-reviews.jsonl",
         "{state}/claude/.dispatch-results",
         "{state}/claude/.board-cursor",
+        "{state}/claude/.task-mode",
+        "{state}/claude/.active-skill",
     ],
 )
 def test_anything_but_an_agent_marker_is_refused(state: Path, tmp_path: Path, target: str) -> None:
@@ -87,3 +89,24 @@ def test_every_spelling_of_a_clear_1_gate_is_logged(state: Path, gate: str) -> N
     assert _write(state, ".thinking_os-gate", gate).returncode == 0
     (log,) = (state / "claude").rglob(".clear1-bypass-log")
     assert log.read_text().endswith("\twhy\n")
+
+
+def test_the_environment_cannot_widen_the_marker_list(state: Path) -> None:
+    env = {**os.environ, "COS_STATE_DIR": str(state), "COS_AGENT_DIR": str(state / "claude")}
+    env.update(COS_PER_PANEL_FILES=".zshrc")
+    env.pop("COS_PANEL_DIR", None)
+    result = subprocess.run(
+        ["bash", str(HOOK), ".zshrc", "v"], capture_output=True, text=True, env=env, timeout=20
+    )
+    assert result.returncode == 2
+    assert not list(state.rglob(".zshrc"))
+
+
+def test_a_hard_linked_bypass_log_is_never_appended(state: Path, tmp_path: Path) -> None:
+    victim = tmp_path / "victim"
+    victim.write_text("keep\n")
+    assert _write(state, ".thinking_os-gate", "COMPLICATED 2").returncode == 0
+    (gate,) = (state / "claude").rglob(".thinking_os-gate")
+    os.link(victim, gate.parent / ".clear1-bypass-log")
+    assert _write(state, ".thinking_os-gate", "CLEAR 1 why").returncode == 0
+    assert victim.read_text() == "keep\n"

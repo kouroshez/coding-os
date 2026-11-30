@@ -35,8 +35,11 @@ _refuse() {
 [[ "/$STATE_FILE_INPUT/" == */../* ]] && _refuse "a '..' path"
 STATE_FILE="$(cos_state_path "$STATE_FILE_INPUT")"
 _NAME="$(basename "$STATE_FILE")"
-[[ "$_NAME" == .[!.]* && " $COS_PER_PANEL_FILES .model .swimlane " == *" $_NAME "* ]] \
-  || _refuse "not a marker this script writes"
+# Fixed here, not read from the environment: the markers agents are told to write.
+case "$_NAME" in
+  .thinking_os-gate|.doc-anchor|.task-current|.zoom-checkpoint|.humanizer-audit|.model|.swimlane) ;;
+  *) _refuse "not a marker this script writes" ;;
+esac
 [[ "$_NAME" == .doc-anchor || "$VALUE" != *[$'\n\r']* ]] || _refuse "a multi-line value (only .doc-anchor lists lines)"
 [[ -n "${COS_AGENT_DIR:-}" ]] || _refuse "no agent dir"
 mkdir -p "$COS_AGENT_DIR" 2>/dev/null || true
@@ -77,6 +80,6 @@ read -r _LEVEL _DIMS _JUSTIF <<< "$VALUE" || true
 if [[ "$_NAME" == ".thinking_os-gate" && "$_LEVEL" == CLEAR && "$_DIMS" == 1 ]]; then
   _JUSTIF="${_JUSTIF//$'\t'/ }"
   _LOG="$(dirname "$STATE_FILE")/.clear1-bypass-log"
-  [[ -L "$_LOG" ]] || printf '%s\t%s\n' "$SESSION_ID" "${_JUSTIF:-(no justification given)}" \
+  [[ -L "$_LOG" || -n "$(find "$_LOG" -maxdepth 0 -links +1 2>/dev/null)" ]] || printf '%s\t%s\n' "$SESSION_ID" "${_JUSTIF:-(no justification given)}" \
     >> "$_LOG" 2>/dev/null || true
 fi
