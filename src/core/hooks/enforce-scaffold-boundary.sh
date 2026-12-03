@@ -52,7 +52,7 @@ if [[ ! -f "$PY_DELEGATE" ]]; then
   exit 0
 fi
 
-OUTPUT="$("${COS_PYTHON:-$(cos_resolve_python)}" "$PY_DELEGATE" "$BOUNDARY_FILE" "$REL_PATH" "$PROJECT_ROOT" 2>&1)" || RC=$?
+OUTPUT="$("${COS_PYTHON:-$(cos_resolve_python)}" "$PY_DELEGATE" "$BOUNDARY_FILE" "$FILE_PATH" "$PROJECT_ROOT" 2>&1)" || RC=$?
 RC=${RC:-0}
 
 if [[ $RC -eq 2 ]]; then

@@ -29,7 +29,14 @@ def _boundary(tmp_path: Path, *stacks: str) -> Path:
 
 def _verdict(boundary: Path, rel_path: str, *python_flags: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, *python_flags, str(DELEGATE), str(boundary), rel_path],
+        [
+            sys.executable,
+            *python_flags,
+            str(DELEGATE),
+            str(boundary),
+            rel_path,
+            str(boundary.parent.parent),
+        ],
         capture_output=True,
         text=True,
         timeout=10,
@@ -51,11 +58,15 @@ CASES = [
     (("django", "nextjs"), "src/frontend/../mobile/x.go", 2),
     (("typescript-plain",), "src/mobile/App.swift", 2),
     (("typescript-plain", "django"), "src/frontend/x.vue", 2),
+    (("typescript-plain",), "src/mobile/App.ts", 2),
+    (("typescript-plain", "django"), "src/frontend/x.ts", 2),
     # Two backends: each service keeps the other's language out.
     (("fastapi", "go-fiber"), "src/services/go-fiber/go.mod", 0),
     (("fastapi", "go-fiber"), "src/services/fastapi/pyproject.toml", 0),
     (("fastapi", "go-fiber"), "src/services/fastapi/rogue.go", 2),
     (("fastapi", "go-fiber"), "src/services/go-fiber/handler.py", 2),
+    # JS and TS are one language, so a TS service keeps its own JS config.
+    (("typescript-plain", "nextjs"), "src/services/typescript-plain/eslint.config.js", 0),
 ]
 
 
@@ -63,6 +74,7 @@ CASES = [
 def test_ownership(tmp_path: Path, stacks: tuple[str, ...], rel_path: str, expected: int) -> None:
     result = _verdict(_boundary(tmp_path, *stacks), rel_path)
     assert result.returncode == expected, result.stdout
+    assert "not enforced" not in result.stdout  # allowed, not merely unchecked
 
 
 def test_a_python_without_pyyaml_skips_with_a_reason(tmp_path: Path) -> None:
@@ -117,3 +129,96 @@ def test_an_unreadable_boundary_reaches_the_hooks_log(tmp_path: Path, bare_pytho
     assert result.returncode == 0 and "not enforced" in result.stderr
     log = (project / ".coding-os" / ".hooks.log").read_text()
     assert "enforce-scaffold-boundary" in log and "reason=parse_error" in log
+
+
+@pytest.mark.parametrize(
+    "spelling", ["{project}//src/mobile/x.go", "{project}/../project/src/mobile/x.go"]
+)
+def test_another_spelling_of_the_path_is_still_checked(
+    tmp_path: Path, bare_python3: Path, spelling: str
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    payload = {"tool_name": "Write", "tool_input": {"file_path": spelling.format(project=project)}}
+    env = {
+        **os.environ,
+        "PATH": f"{bare_python3}{os.pathsep}{os.environ['PATH']}",
+        "COS_PROJECT_ROOT": str(project),
+        "COS_STATE_DIR": str(project / ".coding-os"),
+    }
+    env.pop("COS_PYTHON", None)
+    result = subprocess.run(
+        ["bash", str(HOOKS / "enforce-scaffold-boundary.sh")],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=project,
+        timeout=30,
+    )
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_every_claimed_extension_is_a_language_or_a_data_format() -> None:
+    import yaml
+
+    from_delegate = _load_delegate()
+    data_formats = {
+        ".csproj",
+        ".css",
+        ".html",
+        ".json",
+        ".properties",
+        ".xml",
+        ".yaml",
+        ".yml",
+        ".ru",
+    }
+    templates = Path(__file__).resolve().parents[1] / "src" / "templates"
+    unknown = (
+        {
+            Path(pattern).suffix
+            for boundary in templates.glob("*/scaffold-boundary.yaml")
+            if boundary.parent.name != "meta"
+            for pattern in yaml.safe_load(boundary.read_text()).get("file_patterns") or []
+            if "*." in pattern
+        }
+        - set(from_delegate.LANGUAGES)
+        - data_formats
+    )
+    assert not unknown, f"classify these as a language or a data format: {sorted(unknown)}"
+
+
+def _load_delegate():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_boundary_delegate", DELEGATE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_python_without_pyyaml_reaches_the_hooks_log(tmp_path: Path, bare_python3: Path) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    no_site = tmp_path / "python-no-site"
+    no_site.write_text(f'#!/bin/sh\nexec "{sys.executable}" -S "$@"\n')
+    no_site.chmod(0o755)
+    payload = {"tool_name": "Write", "tool_input": {"file_path": f"{project}/src/mobile/x.go"}}
+    env = {
+        **os.environ,
+        "PATH": f"{bare_python3}{os.pathsep}{os.environ['PATH']}",
+        "COS_PYTHON": str(no_site),
+        "COS_PROJECT_ROOT": str(project),
+        "COS_STATE_DIR": str(project / ".coding-os"),
+        "COS_HOOK_LOG": str(project / ".coding-os" / ".hooks.log"),
+    }
+    result = subprocess.run(
+        ["bash", str(HOOKS / "enforce-scaffold-boundary.sh")],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=project,
+        timeout=30,
+    )
+    assert result.returncode == 0
+    assert "reason=no_pyyaml" in (project / ".coding-os" / ".hooks.log").read_text()

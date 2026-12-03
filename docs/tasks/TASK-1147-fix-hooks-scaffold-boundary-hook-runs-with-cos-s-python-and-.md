@@ -5,7 +5,7 @@ swimlane: infra
 kind: security
 epic: null
 labels: [ready]
-status: in_progress
+status: "in_progress"
 priority: P1
 appetite: 1d
 created: 2026-12-03
@@ -16,6 +16,7 @@ depends_on: []
 blocked_by: []
 references: []
 ---
+
 # TASK-1147: fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root
 
 **Outcome (one sentence):** enforce-scaffold-boundary blocks an unowned write in every project, whatever python3 is first on PATH, and never blocks a stack's own files: a path under an installed stack's root is owned (manage.py, pyproject.toml, package.json, go.mod), a foreign-language file in a sibling service still is not, and a skipped check is logged.
@@ -26,7 +27,7 @@ references: []
 - src/core/hooks/_enforce_scaffold_boundary.py
 
 ## Threat Model
-Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: another stack's or service's subtree. Vector: today the hook runs on the first python3 on PATH; without PyYAML it returns 0, so nothing is enforced. Turning it on as is would over-block a stack's own root files, pushing agents to shell writes that skip every Write/Edit guard. Mitigation: run with cos's interpreter, own a path by the installed stack's root unless its extension belongs to another installed stack, log every skip.
+Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: another stack's or service's subtree. Vector: today the hook runs on the first python3 on PATH; without PyYAML it returns 0, so nothing is enforced. Turning it on as is would over-block a stack's own root files, pushing agents to shell writes that skip every Write/Edit guard. Mitigation: run with cos's interpreter on the path resolved to the project; a pattern or root owns a path only if no more precise forbid covers it; inside src/services/ a sibling service's source language stays foreign (JS and TS one language, data formats never); log every skip with its reason.
 
 ## Acceptance (G/W/T) — *this IS the Definition of Done*
 - **Given** python3 on PATH without PyYAML, **When** an unowned forbidden write is checked, **Then** the hook exits 2.
@@ -36,3 +37,4 @@ Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: anothe
 
 ## Work Log
 - 2026-12-03 [claude]: commit 4a37e1dbac — fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root
+- 2026-12-03 [claude]: commit 13f2a043e3 — fix(hooks): boundary ownership respects nested forbids; only sibling services claim a language

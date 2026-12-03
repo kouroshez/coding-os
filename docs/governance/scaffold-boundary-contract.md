@@ -26,7 +26,7 @@ stack: <stack-id>            # MUST equal stack.yaml::id
 roots:                       # Subtree(s) this stack owns. Relative to project root.
   - <path>/                  # Trailing slash required. Conventionally under src/.
 file_patterns:               # Globs the stack OWNS (and only this stack may write).
-  - "**/*.<ext>"
+  - "<path>/**/*.<ext>"
 imports_from:                # Other-stack subtrees this stack MAY import from (read-only).
   - <path>/
 forbids_writing_in:          # Other-stack subtrees this stack MUST NEVER write to.
@@ -63,7 +63,7 @@ A stack may declare multiple roots only when it legitimately produces files in d
 
 ### `file_patterns`
 
-Globs whose match implies "this stack owns this file"; `**/` also matches no folder, so `src/backend/**/*.py` owns `src/backend/manage.py`. The longest matching pattern wins. A path no pattern matches belongs to the stack whose root holds it (the longest root), unless a forbid covers the path more precisely than that root does (`src/` never owns `src/mobile/`). Inside `src/services/<id>/` one exception: a source file in a language the service does not use but a sibling service does (`rogue.go` in a Python service) stays foreign. Config and data files (`package.json`, `*.yaml`) are never foreign. Typical:
+Globs whose match implies "this stack owns this file"; `**/` also matches no folder, so `src/backend/**/*.py` owns `src/backend/manage.py`. The longest matching pattern wins. A path no pattern matches belongs to the stack whose root holds it (the longest root). Neither a pattern nor a root reaches a forbid more precise than its own base, so `src/` and `src/**/*.ts` never own `src/mobile/`. Inside `src/services/<id>/` one exception: a source file in a language the service does not use but a sibling service does (`rogue.go` in a Python service) stays foreign; JS and TS count as one language. Config and data files (`package.json`, `*.yaml`) are never foreign. Outside `src/services/`, a forbid therefore blocks only a subtree no installed stack owns; it is not a lane check between an installed frontend and backend. Typical:
 
 | Stack | file_patterns |
 |---|---|

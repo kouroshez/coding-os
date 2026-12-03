@@ -3,16 +3,26 @@
 from __future__ import annotations
 
 import fnmatch
-import posixpath
+import os
 import sys
 from pathlib import Path
 
-# Programming-language files: the only kind a sibling service can claim. Config
-# and data formats (json, yaml, toml, xml, html, css, lock) belong to any stack.
-_SOURCE_SUFFIXES = frozenset(
-    {".py", ".go", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".rb", ".php", ".java"}
-    | {".kt", ".kts", ".scala", ".cs", ".rs", ".dart", ".swift", ".vue", ".svelte", ".astro"}
-)
+# The language of a source file. Only these can be a sibling service's own;
+# config and data formats (json, yaml, xml, html, css, lock) belong to any stack.
+LANGUAGES = {
+    ".py": "python",
+    ".go": "go",
+    ".java": "java",
+    ".cs": "csharp",
+    ".rb": "ruby",
+    ".php": "php",
+    ".rs": "rust",
+    ".dart": "dart",
+    ".vue": "vue",
+    ".svelte": "svelte",
+    ".astro": "astro",
+    **dict.fromkeys((".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"), "javascript"),
+}
 _SERVICES = "src/services/"
 
 
@@ -23,17 +33,31 @@ def _under(rel_path: str, root: str) -> bool:
 
 def _matches(rel_path: str, pattern: str) -> bool:
     # fnmatch's `**/` needs one more folder; a glob's `**/` also means none.
-    candidates = {pattern, pattern.replace("/**/", "/")}
-    if pattern.startswith("**/"):
-        candidates.add(pattern[3:])
-    return any(fnmatch.fnmatch(rel_path, candidate) for candidate in candidates)
+    return fnmatch.fnmatch(rel_path, pattern) or fnmatch.fnmatch(
+        rel_path, pattern.replace("/**/", "/")
+    )
 
 
-def _claims(stack: dict, suffix: str) -> bool:
-    return any(pattern.endswith("*" + suffix) for pattern in stack.get("file_patterns") or [])
+def _precise_enough(base: str, covering: list[int]) -> bool:
+    # A stack's claim reaches no forbid more precise than its own base: `src/`
+    # and `src/**/*.ts` never own `src/mobile/`.
+    return all(length <= len(base.rstrip("/")) for length in covering)
+
+
+def _claims(stack: dict, language: str) -> bool:
+    return any(
+        LANGUAGES.get(Path(pattern).suffix) == language
+        for pattern in stack.get("file_patterns") or []
+    )
 
 
 def _resolve_owner(stacks: list, rel_path: str) -> dict | None:
+    covering = [
+        len(forbid.rstrip("/"))
+        for stack in stacks
+        for forbid in stack.get("forbids_writing_in") or []
+        if _under(rel_path, forbid)
+    ]
     # Longest matching pattern wins: when two stacks' roots nest (e.g. `src/**`
     # and `src/frontend/**/*.ts` both match), the more specific pattern is the
     # true owner, whatever the stacks' order in the boundary file.
@@ -41,33 +65,30 @@ def _resolve_owner(stacks: list, rel_path: str) -> dict | None:
     best_len = -1
     for stack in stacks:
         for pattern in stack.get("file_patterns") or []:
-            if _matches(rel_path, pattern) and len(pattern) > best_len:
+            if (
+                _matches(rel_path, pattern)
+                and _precise_enough(pattern.split("*", 1)[0], covering)
+                and len(pattern) > best_len
+            ):
                 best_len = len(pattern)
                 owner = stack
-    return owner or _root_owner(stacks, rel_path)
+    return owner or _root_owner(stacks, rel_path, covering)
 
 
-def _root_owner(stacks: list, rel_path: str) -> dict | None:
+def _root_owner(stacks: list, rel_path: str, covering: list[int]) -> dict | None:
     # A file no pattern names (manage.py, go.mod, package.json) belongs to the
-    # stack whose root holds it, unless a forbid covers it more precisely than
-    # that root: `src/` never owns `src/mobile/`.
-    covering = [
-        len(forbid.rstrip("/"))
-        for stack in stacks
-        for forbid in stack.get("forbids_writing_in") or []
-        if _under(rel_path, forbid)
-    ]
+    # stack whose root holds it.
     holders = [
         (len(root.rstrip("/")), root, stack)
         for stack in stacks
         for root in stack.get("roots") or []
-        if _under(rel_path, root) and all(length <= len(root.rstrip("/")) for length in covering)
+        if _under(rel_path, root) and _precise_enough(root, covering)
     ]
     if not holders:
         return None
     _, root, owner = max(holders, key=lambda holder: holder[0])
-    suffix = Path(rel_path).suffix
-    if root.startswith(_SERVICES) and suffix in _SOURCE_SUFFIXES and not _claims(owner, suffix):
+    language = LANGUAGES.get(Path(rel_path).suffix)
+    if root.startswith(_SERVICES) and language and not _claims(owner, language):
         # A service keeps a sibling service's language out: rogue.go in fastapi.
         siblings = [
             stack
@@ -75,9 +96,16 @@ def _root_owner(stacks: list, rel_path: str) -> dict | None:
             if stack is not owner
             and any(sibling_root.startswith(_SERVICES) for sibling_root in stack.get("roots") or [])
         ]
-        if any(_claims(sibling, suffix) for sibling in siblings):
+        if any(_claims(sibling, language) for sibling in siblings):
             return None
     return owner
+
+
+def _project_relative(path: str, project_root: str) -> str:
+    # Resolve both sides (Rule 5: /tmp vs /private/tmp, `..`, `//`) before relativising.
+    root = os.path.realpath(project_root)
+    full = os.path.realpath(path if os.path.isabs(path) else os.path.join(root, path))
+    return Path(os.path.relpath(full, root)).as_posix()
 
 
 def _skip(reason: str, detail: str) -> int:
@@ -86,10 +114,12 @@ def _skip(reason: str, detail: str) -> int:
 
 
 def main() -> int:
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 4:
         return 0
     boundary_path = Path(sys.argv[1])
-    rel_path = posixpath.normpath(sys.argv[2])
+    rel_path = _project_relative(sys.argv[2], sys.argv[3])
+    if rel_path == ".." or rel_path.startswith("../"):
+        return 0  # outside the project: no stack's boundary applies
 
     try:
         import yaml
