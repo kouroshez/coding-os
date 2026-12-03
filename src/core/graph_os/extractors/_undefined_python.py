@@ -36,6 +36,8 @@ _PYTHON_KNOWN = frozenset(dir(builtins)) | frozenset(
         # Bound in every class body.
         "__module__",
         "__qualname__",
+        # Python 3.14 binds it where an annotation sits under an `if` (PEP 649).
+        "__conditional_annotations__",
     }
 )
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)

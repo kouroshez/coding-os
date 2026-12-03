@@ -1,4 +1,4 @@
-<!-- domain:ALL | layer:engineering | ssot:true | updated:2026-10-24 -->
+<!-- domain:ALL | layer:engineering | ssot:true | updated:2026-12-03 -->
 # Graph-OS Query Guide
 
 > P: Decision guide for picking the right `cos_graph_*` tool per query and slotting it into the three-layer retrieval contract.
@@ -344,6 +344,10 @@ correctness default.
   file changed or vanished since it was indexed, the per-result twin of
   `meta.freshness` on `context` / `references`. A stale hit is a lead to
   re-read, not a fact.
+- **Qualified names.** `resolve` takes `Class.method`, `Outer.Class.method`
+  and `module.function` (`pkg.util.slug` for `pkg/util.py::slug`) and
+  answers with `strategy: qualified_name` at confidence 1.0, before any
+  full-text guess. A stub never matches.
 
 ### What call edges can and cannot see (Python)
 

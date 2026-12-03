@@ -6,7 +6,6 @@ DEPENDS:  thinking_os/doc_indexer (for md), graph_os.extractors.*,
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import time
 from pathlib import Path
@@ -24,6 +23,7 @@ from graph_os.tools._reindex_routing import (
     _is_task_path as _is_task_path,
     graph_chain_for,
     resolution_fingerprint,
+    text_content_hash,
     versioned_chain_key,
 )
 from graph_os.tools._reindex_state import (
@@ -116,7 +116,7 @@ def dispatch(
 
     content_hash: str | None = None
     if file_content is not None:
-        content_hash = hashlib.sha256(file_content.encode("utf-8", errors="replace")).hexdigest()
+        content_hash = text_content_hash(file_content)
 
     cache_hits: dict[str, dict[str, Any]] = {}
     if content_hash is not None and not force:

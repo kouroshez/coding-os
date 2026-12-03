@@ -65,7 +65,7 @@ _DOCS_CHAIN_KEY = "docs:md"
 # The per-file cache matches content hash and chain key, so an extractor upgrade
 # never reaches a file nobody edited: bump this whenever extraction output
 # changes for unchanged input, and the next reindex re-reads every file once.
-GRAPH_EXTRACTION_VERSION = 60
+GRAPH_EXTRACTION_VERSION = 61
 
 
 def versioned_chain_key(chain: list[str], fingerprint: str = "") -> str:
@@ -74,6 +74,10 @@ def versioned_chain_key(chain: list[str], fingerprint: str = "") -> str:
 
 
 _TS_FAMILY = frozenset({"ts", "tsx", "js", "jsx", "astro"})
+
+
+def text_content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", errors="replace")).hexdigest()
 
 
 def resolution_fingerprint(project_root: Path, rel: str, language: str) -> str:

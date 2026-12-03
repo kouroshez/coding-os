@@ -1,4 +1,4 @@
-<!-- domain:DOCS | layer:reference | ssot:true | updated:2026-10-24 -->
+<!-- domain:DOCS | layer:reference | ssot:true | updated:2026-12-03 -->
 # MCP Tool Inventory
 
 Purpose: Route AI agents to the correct tools for research, validation, and automation tasks.
@@ -30,7 +30,7 @@ Cognitive OS — graph, docs, board, and cognition tools. SQLite backend at `.co
   - `cos_graph_undefined` = names the code uses but never defines or imports — Python through `symtable` (plus names only annotations use), TS/JS calls, `new` and JSX components, Go bare calls no file of the package defines, plus a third-party Go module the nearest go.mod does not require (`undeclared_module`) or requires but nothing imports (`unused_requirement`); `cos_graph_detect_changes` reports the same list for the changed files as `undefined_names`
   - `cos_graph_duplicates` = copy-pasted code: groups of functions/methods/classes/types whose bodies match exactly or with renamed names and constants, files sharing most of their symbols, byte-identical files, and with `fragments=true` blocks copied inside otherwise different code — under an optional path `scope`
   - `cos_graph_overview` = whole-repo architecture map — directories become weighted module nodes, cross-module imports/calls/inheritance aggregate into weighted edges; ranked by connectivity, not headcount (member-count ranking left 80 of the top 100 modules with no edge at all)
-  - `cos_graph_stale_files` = indexed files carrying a git commit newer than the index pass that read them, with the index age; answers "is what I just read still true?", which no truncation flag can
+  - `cos_graph_stale_files` = indexed files committed since the index pass that read them whose content no longer matches what it read, with the index age; answers "is what I just read still true?", which no truncation flag can
   - `cos_graph_diff` = graph blast-radius of a git revision range (base..head → changed files → affected symbols + downstream)
 - **Board / Tasks (22):** `cos_task_board`, `cos_task_show`, `cos_task_create`, `cos_task_move`, `cos_task_ready`, `cos_task_reclaim`, `cos_task_reconcile`, `cos_task_pick`, `cos_task_claim_next` (atomic select+claim — N racing sessions each get a distinct runnable task or `claimed:null`), `cos_task_search`, `cos_task_by_filter`, `cos_task_dependencies`, `cos_task_dependents`, `cos_task_wip_check`, `cos_task_daily`, `cos_task_retro`, `cos_task_reposition`, `cos_task_edit` (attributed field/body edit), `cos_task_history` (merged actor-attributed timeline), `cos_work_log_append`, `cos_task_link` (set the optional `external_ref` forge issue/PR link — metadata, not the id), `cos_presence_query` (active agent sessions from presence files)
 - **Cognition (6):** `cos_supervise`, `cos_supervise_record_output`, `cos_dispatch_formula`, `cos_dispatch_formula_run`, `cos_dispatch_parallel_run`, `cos_supervision_config` (show/enable/disable/set the project supervision policy without Hub)

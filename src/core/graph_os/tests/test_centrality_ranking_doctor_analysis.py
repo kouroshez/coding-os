@@ -421,6 +421,38 @@ class TestStaleFiles:
         assert data["indexed_files"] == 2
         assert data["index_age_seconds"] is not None
 
+    def test_a_file_committed_unchanged_after_its_index_pass_is_current(
+        self, migrated_conn, monkeypatch, tmp_path
+    ) -> None:
+        import subprocess
+
+        from graph_os.tools._reindex_routing import text_content_hash
+
+        repo = tmp_path / "repo"
+        (repo / "src").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "t@t"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "t"], cwd=repo, check=True)
+        (repo / "src" / "saved.py").write_text("x = 1\n")
+        (repo / "src" / "edited.py").write_text("y = 1\n")
+        # The edit hook indexes on save; the commit lands after the index pass.
+        migrated_conn.executemany(
+            "INSERT OR REPLACE INTO file_index_state "
+            "(file_path, content_hash, extractor_chain, nodes_written, edges_written, "
+            "last_indexed_at) VALUES (?,?,?,?,?,?)",
+            [
+                ("src/saved.py", text_content_hash("x = 1\n"), "test", 0, 0, 1),
+                ("src/edited.py", text_content_hash("y = 0\n"), "test", 0, 0, 1),
+            ],
+        )
+        migrated_conn.commit()
+        subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-qm", "seed"], cwd=repo, check=True)
+        _seed(migrated_conn, monkeypatch, [], [])
+        monkeypatch.setattr(graph, "_repo_root_for_paths", lambda: repo)
+
+        assert _ok(graph.cos_graph_stale_files())["stale"] == ["src/edited.py"]
+
     def test_cannot_answer_without_git_history(self, migrated_conn, monkeypatch, tmp_path) -> None:
         """An empty list is the shape of "nothing is stale" — never return it
         when the question could not be asked."""

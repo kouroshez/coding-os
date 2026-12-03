@@ -146,6 +146,47 @@ def _resolve_uid(backend: GraphBackend, raw_uid: str) -> tuple[GraphNode | None,
     return None, tried, "not_found"
 
 
+def _like_literal(raw: str) -> str:
+    return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _qualified_name_nodes(backend: GraphBackend, raw: str, limit: int) -> list[GraphNode]:
+    # `Class.method`, `Outer.Class.method` or `module.function`: a uid ends in
+    # `::<qualified name>`, and a module path is the file's path without suffix.
+    sqlite_conn = getattr(backend, "_conn", None)
+    row_to_node = getattr(backend, "_row_to_node", None)
+    module, _, name = raw.rpartition(".")
+    if sqlite_conn is None or row_to_node is None or not module or not name:
+        return []
+    module_path = f"{_like_literal(module.replace('.', '/'))}.%::{_like_literal(name)}"
+    patterns = (
+        f"%::{_like_literal(raw)}",
+        f"%::%.{_like_literal(raw)}",
+        f"%/{module_path}",
+        f"%:{module_path}",  # a module at the repo root follows the uid's kind
+    )
+    try:
+        rows = sqlite_conn.execute(
+            """
+            SELECT kind, label, uid, file_path, start_line, end_line, signature,
+                   lang, doc_blob, ast_hash, content_hash, metadata_json
+            FROM graph_nodes
+            WHERE uid LIKE ? ESCAPE '\\' OR uid LIKE ? ESCAPE '\\'
+               OR uid LIKE ? ESCAPE '\\' OR uid LIKE ? ESCAPE '\\'
+            LIMIT ?
+            """,
+            (*patterns, limit),
+        ).fetchall()
+    except Exception as exc:
+        logger.debug("qualified-name resolve suppressed: %s", exc)
+        return []
+    nodes = [row_to_node(row) for row in rows]
+    return sorted(
+        (node for node in nodes if node is not None and not (node.metadata or {}).get("stub")),
+        key=_KIND_RESOLVE_RANK,
+    )
+
+
 def _looks_like_label(raw: str) -> bool:
     if len(raw) < 3:
         return False

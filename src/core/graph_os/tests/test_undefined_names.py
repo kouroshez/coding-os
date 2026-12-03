@@ -63,6 +63,11 @@ def test_python_reports_unbound_reads_and_annotation_only_names():
     assert dict(map(tuple, found))["slugify"] == 12
 
 
+def test_python_does_not_report_its_own_implicit_names():
+    source = "import sys\n\nif sys.platform:\n    flag: int = 1\n\nclass C:\n    if True:\n        size: int = 2\n"
+    assert python_undefined(source, ast.parse(source)) == []
+
+
 def test_python_skips_a_file_with_a_star_import():
     source = "from os.path import *\n\nprint(join('a', 'b'))\n"
     assert python_undefined(source, ast.parse(source)) == []

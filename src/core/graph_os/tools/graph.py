@@ -54,6 +54,7 @@ from ._graph_lookup import (
     _looks_like_label as _looks_like_label,
     _looks_prefixed as _looks_prefixed,
     _normalize_kinds as _normalize_kinds,
+    _qualified_name_nodes as _qualified_name_nodes,
     _resolve_uid as _resolve_uid,
 )
 from ._graph_walk import (
@@ -236,6 +237,15 @@ def cos_graph_resolve(
             candidates.append(node)
             strategy = "path_resolve"
 
+    if not candidates and not looks_pathlike and _looks_like_label(candidate) and "." in candidate:
+        candidates = [
+            node
+            for node in _qualified_name_nodes(be, candidate, int(top))
+            if kinds_set is None or node.kind in kinds_set
+        ]
+        if candidates:
+            strategy = "qualified_name"
+
     # Strategy 3: FTS5 — only when path-resolve missed.
     if not candidates:
         sqlite_conn = getattr(be, "_conn", None)
@@ -293,7 +303,9 @@ def cos_graph_resolve(
         row = {
             **NodeSummary.from_node(n).to_dict(),
             "confidence": (
-                1.0 if strategy == "path_resolve" else round(max(0.4, 0.9 - 0.05 * idx), 3)
+                1.0
+                if strategy in ("path_resolve", "qualified_name")
+                else round(max(0.4, 0.9 - 0.05 * idx), 3)
             ),
         }
         if (n.metadata or {}).get("stub"):

@@ -298,3 +298,28 @@ def test_escape_stays_syntax_only_never_html_encodes():
     assert "&amp;" not in escaped
     # the mermaid/dot-breaking chars ARE still neutralised
     assert graph._escape('a"b\\c') == "a'b/c"
+
+
+def test_resolve_finds_a_qualified_name(seeded_backend):
+    from graph_os.types import GraphNode
+
+    for uid, label in (
+        ("code:method:pkg/store.py::Store.save", "save"),
+        ("code:function:pkg/util.py::slug", "slug"),
+    ):
+        seeded_backend.upsert_node(
+            GraphNode(uid=uid, kind="function", label=label, file_path=uid.split(":")[2])
+        )
+
+    for query, uid in (
+        ("Store.save", "code:method:pkg/store.py::Store.save"),
+        ("util.slug", "code:function:pkg/util.py::slug"),
+        ("pkg.util.slug", "code:function:pkg/util.py::slug"),
+    ):
+        data = _assert_ok(graph.cos_graph_resolve(query))
+        assert data["strategy"] == "qualified_name", query
+        assert [hit["uid"] for hit in data["results"]] == [uid]
+        assert data["results"][0]["confidence"] == 1.0
+
+    # `_` is a literal, not LIKE's one-character wildcard.
+    assert _assert_ok(graph.cos_graph_resolve("Store.sav_"))["strategy"] != "qualified_name"
