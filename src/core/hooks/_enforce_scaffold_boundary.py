@@ -110,9 +110,10 @@ def _project_forms(path: str, project_root: str, fold: bool) -> list[str]:
         (os.path.normpath(project_root), os.path.normpath(full)),
         (os.path.realpath(project_root), os.path.realpath(full)),
     ]
-    checkout = _worktree_of(full, project_root)
-    if checkout:
-        pairs.append((checkout, os.path.realpath(full)))
+    for target in (os.path.normpath(full), os.path.realpath(full)):
+        checkout = _worktree_of(target, project_root, fold)
+        if checkout:
+            pairs.append((checkout, target))
     forms: list[str] = []
     for root, target in pairs:
         if fold:
@@ -123,11 +124,11 @@ def _project_forms(path: str, project_root: str, fold: bool) -> list[str]:
     return forms
 
 
-def _worktree_of(path: str, project_root: str) -> str | None:
+def _worktree_of(path: str, project_root: str, fold: bool) -> str | None:
     # A pr-mode worktree is the same project checked out elsewhere: its `.git`
     # file points into the main repository's `.git/worktrees/`.
     main_worktrees = os.path.join(os.path.realpath(project_root), ".git", "worktrees") + os.sep
-    current = os.path.dirname(os.path.realpath(path))
+    current = os.path.dirname(path)
     while True:
         marker = os.path.join(current, ".git")
         if os.path.isdir(marker):
@@ -135,9 +136,11 @@ def _worktree_of(path: str, project_root: str) -> str | None:
         if os.path.isfile(marker):
             try:
                 gitdir = Path(marker).read_text(encoding="utf-8").partition("gitdir:")[2].strip()
-            except OSError:
-                return None
-            gitdir = os.path.realpath(os.path.join(current, gitdir))
+                gitdir = os.path.realpath(os.path.join(current, gitdir))
+            except (OSError, ValueError):
+                return None  # unreadable: the two base forms are still checked
+            if fold:
+                gitdir, main_worktrees = gitdir.casefold(), main_worktrees.casefold()
             return current if gitdir.startswith(main_worktrees) else None
         parent = os.path.dirname(current)
         if parent == current:

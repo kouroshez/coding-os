@@ -244,6 +244,39 @@ def test_a_pr_worktree_of_the_project_is_checked(tmp_path: Path, bare_python3: P
     assert _run_hook(project, f"{worktree}/src/backend/x.py", bare_python3).returncode == 0
 
 
+def test_a_worktree_folder_linked_elsewhere_is_still_checked(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    (project / ".git" / "worktrees" / "task").mkdir(parents=True)
+    worktree = tmp_path / "worktrees" / "task"
+    (worktree / "src").mkdir(parents=True)
+    (worktree / ".git").write_text(f"gitdir: {project}/.git/worktrees/task\n")
+    elsewhere = tmp_path / "mobile-app"
+    elsewhere.mkdir()
+    (worktree / "src" / "mobile").symlink_to(elsewhere)
+    result = _run_hook(project, f"{worktree}/src/mobile/x.go", bare_python3)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_an_unreadable_git_file_does_not_open_the_folder(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    (project / "src" / "mobile").mkdir(parents=True)
+    (project / "src" / "mobile" / ".git").write_bytes(b"\xff\x00")
+    result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_case_folding_reaches_paths_and_boundaries() -> None:
+    delegate = _load_delegate()
+    stacks = delegate._folded([{"stack": "x", "forbids_writing_in": ["src/Mobile/"]}])
+    assert stacks[0]["forbids_writing_in"] == ["src/mobile/"]
+    forms = delegate._project_forms("/P/Project/SRC/a.go", "/P/Project", True)
+    assert "src/a.go" in forms
+
+
 def test_a_write_outside_the_project_reaches_the_hooks_log(
     tmp_path: Path, bare_python3: Path
 ) -> None:
