@@ -12,9 +12,9 @@ Stack-specific engineering docs land here when a stack template is installed. Th
 
 ### Policy (5)
 
-- [Frontend Engineering Rules](frontend-rules.md) — `ssot:ref` · updated 2026-03-16
 - [Copywriting Standard](copywriting-standard.md) — `ssot:true` · updated 2026-03-16
 - [Frontend Rendering Rules](frontend-rendering-rules.md) — `ssot:true` · updated 2026-03-16
+- [Frontend Engineering Rules](frontend-rules.md) — `ssot:ref` · updated 2026-03-16
 - [Internationalization Policy](i18n-policy.md) — `ssot:true` · updated 2026-03-16
 - [Documentation Formatting Rules](formatting-rules.md) — `ssot:true` · updated 2026-03-18
 

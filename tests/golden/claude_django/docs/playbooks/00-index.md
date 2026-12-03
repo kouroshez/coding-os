@@ -13,7 +13,7 @@ Two stack-agnostic playbooks ship with every project; each stack adds its own. T
 ### Playbook (3)
 
 - [Research & Validation Playbook](research-validation.md) — `ssot:true` · updated 2026-03-13
-- [Security Review Playbook](security-review.md) — `ssot:true` · updated 2026-03-17
 - [Backend API Playbook](backend-api.md) — `ssot:true` · updated 2026-03-17
+- [Security Review Playbook](security-review.md) — `ssot:true` · updated 2026-03-17
 
 <!-- END auto-index -->

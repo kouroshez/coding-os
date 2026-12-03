@@ -9,8 +9,8 @@
 - [ADR-0004: Web Hub is a singleton FastAPI serving every registered project](0004-web-hub-singleton.md) — `ssot:true` · updated 2026-05-01
 - [ADR-0002: Retire the Kuzu graph backend; SQLite is the only store](0002-retire-kuzu-backend.md) — `ssot:true` · updated 2026-05-18
 - [ADR-0003: Intent-enforcement layer for exhaustive vocabulary](0003-intent-enforcement-layer.md) — `ssot:true` · updated 2026-06-08
-- [ADR-0007: GUI-first install path — boot the Hub before any CLI setup](0007-gui-first-install-path.md) — `ssot:true` · updated 2026-06-14
 - [ADR-0006: External task-tracker seam — the interface an outside tracker must satisfy](0006-external-task-tracker-seam.md) — `ssot:true` · updated 2026-06-14
+- [ADR-0007: GUI-first install path — boot the Hub before any CLI setup](0007-gui-first-install-path.md) — `ssot:true` · updated 2026-06-14
 - [ADR-0008: Design module — reserve a future visual design surface before it ships](0008-design-module.md) — `ssot:true` · updated 2026-06-15
 - [ADR-0009: New-project flow is a single-screen Composer, not a step wizard](0009-new-project-composer.md) — `ssot:true` · updated 2026-06-15
 - [ADR-0011: Cross-adapter orchestration lives in core; P8 is not the blocker](0011-cross-adapter-orchestration-seam.md) — `ssot:true` · updated 2026-06-19

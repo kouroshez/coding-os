@@ -66,7 +66,9 @@ class TestProjectAnatomy:
         assert refused.exit_code != 0 and "cos init -t" in refused.output
         assert not (project / "src" / "backend" / "go.mod").exists()
 
-    def test_stack_docs_follow_add_and_remove(self, runner: CliRunner, tmp_path: Path) -> None:
+    def test_stack_docs_follow_add_and_remove(
+        self, runner: CliRunner, tmp_path: Path, monkeypatch
+    ) -> None:
         import yaml
 
         project = tmp_path / "docs-grow"
@@ -83,13 +85,22 @@ class TestProjectAnatomy:
         assert "frontend-ui.md" in (docs / "00-index.md").read_text()
         assert "REF:PLAYBOOK-FRONTEND" in (docs / "_meta" / "foundation-map.md").read_text()
         assert "frontend-rules.md" in (docs / "engineering" / "00-index.md").read_text()
+        assert "content-seo.md" in (docs / "playbooks" / "00-index.md").read_text()
+        routes = (docs / "00-index.md").read_text()
+        assert "design/00-index.md" in routes and "pages-content-spec/00-index.md" in routes
         assert "frontend" in verify()
         assert runner.invoke(cli, ["remove-stack", "nextjs", "-d", str(project)]).exit_code == 0
         assert "frontend-ui.md" not in (docs / "00-index.md").read_text()
         assert "REF:PLAYBOOK-FRONTEND" not in (docs / "_meta" / "foundation-map.md").read_text()
         assert "frontend-rules.md" not in (docs / "engineering" / "00-index.md").read_text()
         assert "frontend" not in verify()
-        assert not (docs / "design").exists() and not (project / "tsconfig.json").exists()
+        assert "content-seo.md" not in (docs / "playbooks" / "00-index.md").read_text()
+        assert "design/00-index.md" not in (docs / "00-index.md").read_text()
+        assert not (docs / "design").exists() and not (docs / "pages-content-spec").exists()
+        assert not (project / "tsconfig.json").exists()
+        monkeypatch.chdir(project)
+        lint = runner.invoke(cli, ["doc-lint"])
+        assert lint.exit_code == 0, lint.output
 
     def test_removing_one_backend_leaves_the_other_relocated(
         self, runner: CliRunner, tmp_path: Path

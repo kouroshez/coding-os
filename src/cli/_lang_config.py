@@ -22,6 +22,10 @@ def remove_unused_lang_config(
     backup: Callable[[Path, Path], Path],
 ) -> tuple[str, ...]:
     """Back up and delete unedited config of a language no remaining stack uses."""
+    from cli._init_helpers import is_coding_os_source_tree
+
+    if is_coding_os_source_tree(project):
+        return ()
     language = stacks[stack_id].language if stack_id in stacks else ""
     if not language or any(
         stacks[other].language == language for other in remaining if other in stacks

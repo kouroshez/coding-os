@@ -35,3 +35,4 @@ cos init -t fastapi; cos add-stack nextjs; cos remove-stack nextjs -> cos doc-li
 - **Given** a fresh render of any stack, **When** its section indexes are read, **Then** each lists every page in its directory.
 
 ## Work Log
+- 2026-12-03 [claude]: commit 653a808bb3 — fix(cli): stack-derived docs, indexes and verify map follow add-stack, remove-stack and update

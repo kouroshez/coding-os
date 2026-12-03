@@ -14,9 +14,9 @@ Read next: any of the entries below.
 
 - [GDPR / Privacy Compliance](gdpr-compliance.md) — `ssot:true` · updated 2026-01-01
 - [Risk Register](risk-register.md) — `ssot:true` · updated 2026-01-01
-- [Task Lifecycle Policy](task-lifecycle.md) — `ssot:true` · updated 2026-05-08
-- [Documentation System Policy](docs-system.md) — `ssot:true` · updated 2026-05-08
 - [Agent Workflow Policy](agent-workflow.md) — `ssot:true` · updated 2026-05-08
+- [Documentation System Policy](docs-system.md) — `ssot:true` · updated 2026-05-08
+- [Task Lifecycle Policy](task-lifecycle.md) — `ssot:true` · updated 2026-05-08
 - [Docs-First Protocol](docs-first-protocol.md) — `ssot:true` · updated 2026-05-10
 - [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-05-13
 

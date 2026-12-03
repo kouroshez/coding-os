@@ -12,17 +12,17 @@ Read next: any of the entries below.
 
 ### Playbook (11)
 
-- [Playbook — Security Review (Per-Change Overlay)](security-review.md) — `ssot:true` · updated 2026-05-08
 - [Playbook — Authoring or Modifying an Adapter](adapter-authoring.md) — `ssot:true` · updated 2026-05-08
 - [Playbook — Authoring a `cos_*` MCP Tool](mcp-tool-authoring.md) — `ssot:true` · updated 2026-05-08
+- [Playbook — Security Review (Per-Change Overlay)](security-review.md) — `ssot:true` · updated 2026-05-08
 - [DB Reset Playbook — Wipe & Rebuild coding-os Data](db-reset.md) — `ssot:true` · updated 2026-05-12
-- [Playbook — Authoring a Hook in `src/core/hooks/`](hook-authoring.md) — `ssot:true` · updated 2026-05-13
 - [Playbook — Authoring a Rich Skill in `src/core/skills/` and `src/templates/<stack>/skills/`](skill-authoring.md) — `ssot:true` · updated 2026-06-04
 - [Playbook — PR-Mode Multi-Agent Git Workflow (Consumer-Only)](pr-workflow.md) — `ssot:true` · updated 2026-06-22
 - [Playbook — Multi-Agent Git: Layered Defense & Real-World Use Cases](multi-agent-git-use-cases.md) — `ssot:true` · updated 2026-06-26
 - [Playbook — PR-Mode CI Economics (consumer cost guidance + reference workflow)](pr-mode-ci-economics.md) — `ssot:true` · updated 2026-06-27
 - [Playbook — Turning On Agent Supervision](agent-supervision-setup.md) — `ssot:true` · updated 2026-08-07
 - [Playbook — Authoring a Stack Template](template-authoring.md) — `ssot:true` · updated 2026-11-23
+- [Playbook — Authoring a Hook in `src/core/hooks/`](hook-authoring.md) — `ssot:true` · updated 2026-11-24
 
 ### Reference (1)
 

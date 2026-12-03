@@ -178,7 +178,7 @@ def list_doc_headers(
             continue
         rows.append(header)
 
-    def _sort_key(h: dict[str, Any]) -> tuple[float, str]:
+    def _sort_key(h: dict[str, Any]) -> tuple[float, str, str]:
         fm = h.get("frontmatter") or {}
         priority = fm.get("priority")
         try:
@@ -186,7 +186,8 @@ def list_doc_headers(
         except (TypeError, ValueError):
             priority_num = 0.5
         updated = str(fm.get("updated") or "")
-        return (-priority_num, updated)
+        # The path settles ties, so the order never depends on the filesystem's walk.
+        return (-priority_num, updated, str(h.get("path") or ""))
 
     # Sort the FULL match set before truncating — otherwise top-N is rglob
     # (filesystem) order, not priority/recency order.
