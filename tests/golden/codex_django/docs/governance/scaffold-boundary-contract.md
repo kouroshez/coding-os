@@ -17,7 +17,7 @@
 | Field | Meaning |
 |---|---|
 | `roots` | The subtrees the stack owns, e.g. `src/backend/`. |
-| `file_patterns` | The files the stack writes inside its roots, e.g. `src/backend/**/*.py`. |
+| `file_patterns` | The files the stack writes, e.g. `src/backend/**/*.py`; a file inside a root that no pattern matches is the root's stack's too, unless its extension is another stack's. |
 | `imports_from` | Where its code may import from; cross-stack code meets only in `src/shared/`. |
 | `forbids_writing_in` | Subtrees it must never write, e.g. a frontend stack forbids `src/backend/`. |
 
@@ -29,4 +29,4 @@ Two stacks that declare the same root (two backends) are each placed under `src/
 
 ## What it blocks
 
-The `enforce-scaffold-boundary` hook runs before every Write or Edit. It blocks a write into a subtree some stack forbids when no installed stack owns that path. Nothing is enforced when the file is missing (a project that predates it gets it back with `cos update`), when it does not parse, or when the Python the hook runs with lacks PyYAML.
+The `enforce-scaffold-boundary` hook runs before every Write or Edit. It blocks a write into a subtree some stack forbids when no installed stack owns that path. Nothing is enforced when the file is missing; a project that predates it gets it back with `cos update`. A file that does not parse is skipped with a warning in `cos hooks-log`.

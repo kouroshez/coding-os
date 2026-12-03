@@ -173,7 +173,7 @@ def test_enforce_scaffold_boundary_blocks_forbidden_subtree(tmp_path: Path) -> N
     )
     rc, _, stderr = _run_hook(
         REPO_ROOT / "src" / "core" / "hooks" / "enforce-scaffold-boundary.sh",
-        {"tool_name": "Write", "tool_input": {"file_path": "mobile/foo.swift"}},
+        {"tool_name": "Write", "tool_input": {"file_path": "backend/api.go"}},
         env={
             "COS_STATE_DIR": str(tmp_path),
             "COS_PROJECT_ROOT": str(REPO_ROOT),

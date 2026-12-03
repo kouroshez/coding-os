@@ -63,7 +63,7 @@ A stack may declare multiple roots only when it legitimately produces files in d
 
 ### `file_patterns`
 
-Globs whose match implies "this stack owns this file." The boundary hook uses these to decide which installed stack owns a path; the longest matching pattern wins. Typical:
+Globs whose match implies "this stack owns this file"; `**/` also matches no folder, so `src/backend/**/*.py` owns `src/backend/manage.py`. The longest matching pattern wins. A path no pattern matches belongs to the installed stack whose root holds it (the longest root), unless its extension is another installed stack's, so `rogue.go` in a Python service stays foreign. Typical:
 
 | Stack | file_patterns |
 |---|---|
@@ -98,7 +98,7 @@ forbids_writing_in:
   - src/backend/
 ```
 
-A Write of `src/backend/api.go` that no installed stack's `file_patterns` owns is blocked with:
+A Write of `src/backend/api.go` that no installed stack owns is blocked with:
 
 ```
 BLOCKED: scaffold-boundary — 'src/backend/api.go' is in a forbidden subtree declared by stack 'nextjs' (forbids_writing_in: ['src/backend/', 'src/mobile/']). Edit allowed only by the stack that owns this root.
@@ -117,14 +117,16 @@ The consumer project's hook reads `.coding-os/scaffold-boundary.yaml` at runtime
 
 ## Hook integration
 
-`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, or the first `python3` on PATH:
+`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with the Python the `cos` install uses:
 
 ```
 on Write/Edit of <path>:
-  owner = the installed stack whose roots/file_patterns hold <path>
+  owner = longest file_patterns match, else the longest root that holds <path>
+          unless <path>'s extension belongs to another installed stack
   if no owner and <path> is under some stack's forbids_writing_in:
     BLOCK
-  otherwise allow  (also when the file is missing, does not parse, or that Python lacks PyYAML)
+  otherwise allow  (also when the file is missing; a file that does not parse,
+                    or a Python without PyYAML, logs a WARN to `cos hooks-log`)
 ```
 
 ## Authoring rules

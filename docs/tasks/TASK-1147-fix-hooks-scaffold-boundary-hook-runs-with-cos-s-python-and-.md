@@ -1,0 +1,37 @@
+---
+id: TASK-1147
+title: "fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root"
+swimlane: infra
+kind: security
+epic: null
+labels: [ready]
+status: in_progress
+priority: P1
+appetite: 1d
+created: 2026-12-03
+started: 2026-12-03
+completed: null
+agent_session: ses-claude-20261125-165238-7b8d
+depends_on: []
+blocked_by: []
+references: []
+---
+# TASK-1147: fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root
+
+**Outcome (one sentence):** enforce-scaffold-boundary blocks an unowned write in every project, whatever python3 is first on PATH, and never blocks a stack's own files: a path under an installed stack's root is owned (manage.py, pyproject.toml, package.json, go.mod), a foreign-language file in a sibling service still is not, and a skipped check is logged.
+
+## Read First
+- docs/governance/scaffold-boundary-contract.md
+- src/core/hooks/enforce-scaffold-boundary.sh
+- src/core/hooks/_enforce_scaffold_boundary.py
+
+## Threat Model
+Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: another stack's or service's subtree. Vector: today the hook runs on the first python3 on PATH; without PyYAML it returns 0, so nothing is enforced. Turning it on as is would over-block a stack's own root files, pushing agents to shell writes that skip every Write/Edit guard. Mitigation: run with cos's interpreter, own a path by the installed stack's root unless its extension belongs to another installed stack, log every skip.
+
+## Acceptance (G/W/T) — *this IS the Definition of Done*
+- **Given** python3 on PATH without PyYAML, **When** an unowned forbidden write is checked, **Then** the hook exits 2.
+- **Given** django + nextjs, **When** src/backend/manage.py, src/backend/pyproject.toml or src/frontend/package.json is written, **Then** the hook exits 0.
+- **Given** fastapi + go-fiber, **When** src/services/fastapi/rogue.go is written, **Then** the hook exits 2; src/services/go-fiber/go.mod exits 0.
+- **Given** the delegate cannot import yaml or parse the file, **When** the hook runs, **Then** a WARN reaches cos hooks-log.
+
+## Work Log
