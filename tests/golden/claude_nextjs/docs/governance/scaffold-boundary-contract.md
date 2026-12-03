@@ -29,4 +29,4 @@ Two stacks that declare the same root (two backends) are each placed under `src/
 
 ## What it blocks
 
-The `enforce-scaffold-boundary` hook runs before every Write or Edit. It blocks a write into a subtree some stack forbids when no installed stack owns that path. When the file is missing, nothing is enforced, so a project that predates it gets it back with `cos update`.
+The `enforce-scaffold-boundary` hook runs before every Write or Edit. It blocks a write into a subtree some stack forbids when no installed stack owns that path. Nothing is enforced when the file is missing (a project that predates it gets it back with `cos update`), when it does not parse, or when the Python the hook runs with lacks PyYAML.

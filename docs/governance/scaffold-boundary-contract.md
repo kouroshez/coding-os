@@ -1,4 +1,4 @@
-<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-05-13 -->
+<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-12-03 -->
 # Scaffold Boundary Contract
 
 > P: Defines `src/templates/<stack>/scaffold-boundary.yaml` — machine-readable subtree isolation rules so multi-stack projects (`src/mobile/` + `src/backend/` + `src/frontend/`) can never write outside their lane.
@@ -63,7 +63,7 @@ A stack may declare multiple roots only when it legitimately produces files in d
 
 ### `file_patterns`
 
-Globs whose match implies "this stack owns this file." `enforce-skill.sh` uses these to pick the matching skill on every Write/Edit. Typical:
+Globs whose match implies "this stack owns this file." The boundary hook uses these to decide which installed stack owns a path; the longest matching pattern wins. Typical:
 
 | Stack | file_patterns |
 |---|---|
@@ -98,12 +98,10 @@ forbids_writing_in:
   - src/backend/
 ```
 
-If the agent's active stack-skill is `nextjs-react` and it tries to Write `src/backend/api.go`, the hook blocks with:
+A Write of `src/backend/api.go` that no installed stack's `file_patterns` owns is blocked with:
 
 ```
-BLOCKED: stack 'nextjs' cannot write to src/backend/. Boundary defined at:
-  src/templates/nextjs/scaffold-boundary.yaml::forbids_writing_in
-Switch to the right skill or open a multi-stack task.
+BLOCKED: scaffold-boundary — 'src/backend/api.go' is in a forbidden subtree declared by stack 'nextjs' (forbids_writing_in: ['src/backend/', 'src/mobile/']). Edit allowed only by the stack that owns this root.
 ```
 
 ## Aggregation
@@ -119,24 +117,22 @@ The consumer project's hook reads `.coding-os/scaffold-boundary.yaml` at runtime
 
 ## Hook integration
 
-`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with the interpreter `cos` itself uses:
+`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, or the first `python3` on PATH:
 
 ```
 on Write/Edit of <path>:
   owner = the installed stack whose roots/file_patterns hold <path>
   if no owner and <path> is under some stack's forbids_writing_in:
     BLOCK
-  otherwise allow  (also when the file is missing or does not parse)
+  otherwise allow  (also when the file is missing, does not parse, or that Python lacks PyYAML)
 ```
-
-The hook is fire-and-forget for WARN, BLOCK for forbids — never silent.
 
 ## Authoring rules
 
 - One file per stack. Multi-stack rules belong in the consumer project's aggregated copy.
 - Use forward-slash paths even on Windows hosts.
 - `roots` MUST end with `/` and conventionally start with `src/`; file_patterns MUST be globs.
-- Every `forbids_writing_in` entry MUST appear as a `roots` entry in another installed stack — otherwise the rule is unreachable.
+- Every `forbids_writing_in` entry MUST be a root some stack declares (or `src/shared/`) — otherwise the rule is unreachable.
 
 ## Validation
 
@@ -145,8 +141,8 @@ The hook is fire-and-forget for WARN, BLOCK for forbids — never silent.
 - Every `src/templates/<stack>/scaffold-boundary.yaml` parses as YAML.
 - Required keys present; types match.
 - `stack` field equals enclosing dir name.
-- No two stacks share a root.
-- No `forbids_writing_in` entry references a path no installed stack owns.
+- Stacks of different categories never share a root.
+- No `forbids_writing_in` entry names a root no stack declares.
 
 ## Adding a stack
 

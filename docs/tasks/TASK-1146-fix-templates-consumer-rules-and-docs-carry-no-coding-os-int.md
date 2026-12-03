@@ -34,3 +34,4 @@ A fresh nextjs render loads .claude/rules/test-discipline.md, which says "~8,510
 
 ## Work Log
 - 2026-12-03 [claude]: commit 610090d29d — fix(templates): consumer rules and docs carry no coding-os internals
+- 2026-12-03 [claude]: commit 3ed0f423b7 — fix(hooks): scaffold-boundary hook runs with cos's python; rules and docs drop coding-os paths
