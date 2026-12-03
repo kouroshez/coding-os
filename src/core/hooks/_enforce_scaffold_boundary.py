@@ -15,6 +15,7 @@ LANGUAGES = {
     ".java": "java",
     ".cs": "csharp",
     ".rb": "ruby",
+    ".ru": "ruby",
     ".php": "php",
     ".rs": "rust",
     ".dart": "dart",
@@ -102,10 +103,34 @@ def _root_owner(stacks: list, rel_path: str, covering: list[int]) -> dict | None
 
 
 def _project_relative(path: str, project_root: str) -> str:
-    # Resolve both sides (Rule 5: /tmp vs /private/tmp, `..`, `//`) before relativising.
-    root = os.path.realpath(project_root)
-    full = os.path.realpath(path if os.path.isabs(path) else os.path.join(root, path))
-    return Path(os.path.relpath(full, root)).as_posix()
+    # Lexical first, so `src/mobile` stays checked when it is a symlink to a
+    # folder elsewhere; realpath only when that falls outside (Rule 5: /tmp vs
+    # /private/tmp).
+    full = path if os.path.isabs(path) else os.path.join(project_root, path)
+    relative = os.path.relpath(os.path.normpath(full), os.path.normpath(project_root))
+    if _outside(relative):
+        relative = os.path.relpath(os.path.realpath(full), os.path.realpath(project_root))
+    return Path(relative).as_posix()
+
+
+def _outside(rel_path: str) -> bool:
+    return rel_path == ".." or rel_path.startswith("../")
+
+
+def _on_disk_case(project_root: str, rel_path: str) -> str:
+    # A case-insensitive volume writes `src/Mobile/x.go` into `src/mobile/`.
+    current = project_root
+    parts = []
+    for part in rel_path.split("/"):
+        try:
+            entries = os.listdir(current)
+        except OSError:
+            entries = []
+        if part not in entries:
+            part = next((entry for entry in entries if entry.casefold() == part.casefold()), part)
+        parts.append(part)
+        current = os.path.join(current, part)
+    return "/".join(parts)
 
 
 def _skip(reason: str, detail: str) -> int:
@@ -118,8 +143,9 @@ def main() -> int:
         return 0
     boundary_path = Path(sys.argv[1])
     rel_path = _project_relative(sys.argv[2], sys.argv[3])
-    if rel_path == ".." or rel_path.startswith("../"):
-        return 0  # outside the project: no stack's boundary applies
+    if _outside(rel_path):
+        return _skip("outside_project", f"{sys.argv[2]} is outside {sys.argv[3]}")
+    rel_path = _on_disk_case(sys.argv[3], rel_path)
 
     try:
         import yaml

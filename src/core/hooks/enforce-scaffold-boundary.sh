@@ -13,7 +13,8 @@
 # Real Python lives in _enforce_scaffold_boundary.py — Rule 8 forbids
 # heredoc inside `$(...)` with python3 (bash 5.3 deadlock surface).
 # Fail-open by design: a skipped check (no PyYAML, unreadable or unparsable
-# file) prints a WARN that lands in cos hooks-log with its reason; never blocks.
+# file, a path outside the project) prints a WARN that lands in cos hooks-log
+# with its reason; never blocks.
 set -euo pipefail
 
 source "$(dirname "$0")/cos-env.sh" 2>/dev/null || true
@@ -31,7 +32,9 @@ if [[ -z "$FILE_PATH" ]]; then
   exit 0
 fi
 
-PROJECT_ROOT="${COS_PROJECT_ROOT:-$PWD}"
+# The project that owns the state dir, never $PWD: a `cd src/backend` would
+# otherwise relativise every path against the wrong root.
+PROJECT_ROOT="${COS_PROJECT_ROOT:-$(dirname "${COS_STATE_DIR:-$PWD/.coding-os}")}"
 BOUNDARY_FILE="${COS_STATE_DIR:-$PROJECT_ROOT/.coding-os}/scaffold-boundary.yaml"
 
 if [[ ! -f "$BOUNDARY_FILE" ]]; then

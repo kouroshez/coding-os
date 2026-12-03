@@ -82,25 +82,38 @@ def test_a_python_without_pyyaml_skips_with_a_reason(tmp_path: Path) -> None:
     assert result.returncode == 0 and "(no_pyyaml)" in result.stdout
 
 
-def _run_hook(project: Path, rel_path: str, stub_dir: Path) -> subprocess.CompletedProcess[str]:
-    payload = {"tool_name": "Write", "tool_input": {"file_path": f"{project}/{rel_path}"}}
+def _run_hook(
+    project: Path,
+    file_path: str,
+    stub_dir: Path,
+    *,
+    cwd: Path | None = None,
+    python: Path | None = None,
+) -> subprocess.CompletedProcess[str]:
+    payload = {"tool_name": "Write", "tool_input": {"file_path": file_path}}
     env = {
         **os.environ,
         "PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}",
-        "COS_PROJECT_ROOT": str(project),
         "COS_STATE_DIR": str(project / ".coding-os"),
         "COS_HOOK_LOG": str(project / ".coding-os" / ".hooks.log"),
     }
+    env.pop("COS_PROJECT_ROOT", None)
     env.pop("COS_PYTHON", None)
+    if python is not None:
+        env["COS_PYTHON"] = str(python)
     return subprocess.run(
         ["bash", str(HOOKS / "enforce-scaffold-boundary.sh")],
         input=json.dumps(payload),
         capture_output=True,
         text=True,
         env=env,
-        cwd=project,
+        cwd=cwd or project,
         timeout=30,
     )
+
+
+def _hooks_log(project: Path) -> str:
+    return (project / ".coding-os" / ".hooks.log").read_text()
 
 
 @pytest.fixture
@@ -117,7 +130,7 @@ def test_the_hook_blocks_with_a_bare_python3_first_on_path(
     tmp_path: Path, bare_python3: Path
 ) -> None:
     project = _boundary(tmp_path, "django", "nextjs").parent.parent
-    result = _run_hook(project, "src/mobile/x.go", bare_python3)
+    result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3)
     assert result.returncode == 2, result.stdout + result.stderr
 
 
@@ -125,37 +138,60 @@ def test_an_unreadable_boundary_reaches_the_hooks_log(tmp_path: Path, bare_pytho
     project = tmp_path / "project"
     (project / ".coding-os").mkdir(parents=True)
     (project / ".coding-os" / "scaffold-boundary.yaml").write_text("stacks: [unclosed\n")
-    result = _run_hook(project, "src/backend/x.go", bare_python3)
+    result = _run_hook(project, f"{project}/src/backend/x.go", bare_python3)
     assert result.returncode == 0 and "not enforced" in result.stderr
-    log = (project / ".coding-os" / ".hooks.log").read_text()
+    log = _hooks_log(project)
     assert "enforce-scaffold-boundary" in log and "reason=parse_error" in log
 
 
 @pytest.mark.parametrize(
-    "spelling", ["{project}//src/mobile/x.go", "{project}/../project/src/mobile/x.go"]
+    "spelling",
+    [
+        "{project}//src/mobile/x.go",
+        "{project}/../project/src/mobile/x.go",
+        "{project}/src/Mobile/x.go",
+        "{project}/SRC/mobile/x.go",
+    ],
 )
 def test_another_spelling_of_the_path_is_still_checked(
     tmp_path: Path, bare_python3: Path, spelling: str
 ) -> None:
     project = _boundary(tmp_path, "django", "nextjs").parent.parent
-    payload = {"tool_name": "Write", "tool_input": {"file_path": spelling.format(project=project)}}
-    env = {
-        **os.environ,
-        "PATH": f"{bare_python3}{os.pathsep}{os.environ['PATH']}",
-        "COS_PROJECT_ROOT": str(project),
-        "COS_STATE_DIR": str(project / ".coding-os"),
-    }
-    env.pop("COS_PYTHON", None)
-    result = subprocess.run(
-        ["bash", str(HOOKS / "enforce-scaffold-boundary.sh")],
-        input=json.dumps(payload),
-        capture_output=True,
-        text=True,
-        env=env,
-        cwd=project,
-        timeout=30,
-    )
+    (project / "src" / "mobile").mkdir(parents=True)
+    result = _run_hook(project, spelling.format(project=project), bare_python3)
     assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_a_shell_inside_a_service_checks_against_the_project(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "fastapi", "go-fiber").parent.parent
+    service = project / "src" / "services" / "fastapi"
+    service.mkdir(parents=True)
+    for rel_path in ("src/services/fastapi/rogue.go", "src/mobile/x.go"):
+        result = _run_hook(project, f"{project}/{rel_path}", bare_python3, cwd=service)
+        assert result.returncode == 2, rel_path + result.stdout + result.stderr
+
+
+def test_a_forbidden_folder_linked_elsewhere_is_still_checked(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    elsewhere = tmp_path / "mobile-app"
+    elsewhere.mkdir()
+    (project / "src").mkdir()
+    (project / "src" / "mobile").symlink_to(elsewhere)
+    result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_a_write_outside_the_project_reaches_the_hooks_log(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    result = _run_hook(project, f"{tmp_path}/notes.md", bare_python3)
+    assert result.returncode == 0
+    assert "reason=outside_project" in _hooks_log(project)
 
 
 def test_every_claimed_extension_is_a_language_or_a_data_format() -> None:
@@ -171,7 +207,6 @@ def test_every_claimed_extension_is_a_language_or_a_data_format() -> None:
         ".xml",
         ".yaml",
         ".yml",
-        ".ru",
     }
     templates = Path(__file__).resolve().parents[1] / "src" / "templates"
     unknown = (
@@ -202,23 +237,14 @@ def test_a_python_without_pyyaml_reaches_the_hooks_log(tmp_path: Path, bare_pyth
     no_site = tmp_path / "python-no-site"
     no_site.write_text(f'#!/bin/sh\nexec "{sys.executable}" -S "$@"\n')
     no_site.chmod(0o755)
-    payload = {"tool_name": "Write", "tool_input": {"file_path": f"{project}/src/mobile/x.go"}}
-    env = {
-        **os.environ,
-        "PATH": f"{bare_python3}{os.pathsep}{os.environ['PATH']}",
-        "COS_PYTHON": str(no_site),
-        "COS_PROJECT_ROOT": str(project),
-        "COS_STATE_DIR": str(project / ".coding-os"),
-        "COS_HOOK_LOG": str(project / ".coding-os" / ".hooks.log"),
-    }
-    result = subprocess.run(
-        ["bash", str(HOOKS / "enforce-scaffold-boundary.sh")],
-        input=json.dumps(payload),
-        capture_output=True,
-        text=True,
-        env=env,
-        cwd=project,
-        timeout=30,
-    )
+    result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3, python=no_site)
     assert result.returncode == 0
-    assert "reason=no_pyyaml" in (project / ".coding-os" / ".hooks.log").read_text()
+    assert "reason=no_pyyaml" in _hooks_log(project)
+
+
+def test_the_delegate_names_the_folder_services_are_moved_to(tmp_path: Path) -> None:
+    import yaml
+
+    boundary = yaml.safe_load(_boundary(tmp_path, "fastapi", "go-fiber").read_text())
+    roots = [root for stack in boundary["stacks"] for root in stack.get("roots") or []]
+    assert roots and all(root.startswith(_load_delegate()._SERVICES) for root in roots)

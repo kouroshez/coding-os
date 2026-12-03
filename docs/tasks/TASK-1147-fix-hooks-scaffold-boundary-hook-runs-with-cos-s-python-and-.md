@@ -5,7 +5,7 @@ swimlane: infra
 kind: security
 epic: null
 labels: [ready]
-status: "in_progress"
+status: in_progress
 priority: P1
 appetite: 1d
 created: 2026-12-03
@@ -16,7 +16,6 @@ depends_on: []
 blocked_by: []
 references: []
 ---
-
 # TASK-1147: fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root
 
 **Outcome (one sentence):** enforce-scaffold-boundary blocks an unowned write in every project, whatever python3 is first on PATH, and never blocks a stack's own files: a path under an installed stack's root is owned (manage.py, pyproject.toml, package.json, go.mod), a foreign-language file in a sibling service still is not, and a skipped check is logged.
@@ -38,3 +37,4 @@ Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: anothe
 ## Work Log
 - 2026-12-03 [claude]: commit 4a37e1dbac — fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root
 - 2026-12-03 [claude]: commit 13f2a043e3 — fix(hooks): boundary ownership respects nested forbids; only sibling services claim a language
+- 2026-12-03 [claude]: commit 38a728f13d — fix(hooks): boundary patterns respect precise forbids; JS and TS are one language

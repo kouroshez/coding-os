@@ -15,7 +15,6 @@ Read next: any of the entries below.
 - [Documentation System Policy](docs-system.md) — `ssot:true` · updated 2026-05-08
 - [Wrapper Derivation Policy](wrapper-derivation.md) — `ssot:true` · updated 2026-05-10
 - [Critical Rules — Full Text](critical-rules.md) — `ssot:true` · updated 2026-05-13
-- [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-05-13
 - [GDPR / Privacy Compliance](gdpr-compliance.md) — `ssot:true` · updated 2026-05-25
 - [Release Process (SSOT)](release-process.md) — `ssot:true` · updated 2026-06-07
 - [The coding-os Constitution — Values the Rules Derive From](constitution.md) — `ssot:true` · updated 2026-06-21
@@ -24,6 +23,7 @@ Read next: any of the entries below.
 - [Risk Register](risk-register.md) — `ssot:true` · updated 2026-10-07
 - [Docs-First Protocol](docs-first-protocol.md) — `ssot:true` · updated 2026-11-23
 - [Task Lifecycle Policy](task-lifecycle.md) — `ssot:true` · updated 2026-11-23
+- [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-12-03
 
 ### Runbook (1)
 
@@ -38,7 +38,7 @@ Read next: any of the entries below.
 
 - [Decision Records](decision-records.md) — `ssot:true` · updated 2026-05-25
 - [Stack Maturity Matrix](stack-maturity.md) — `ssot:true` · updated 2026-06-19
-- [MCP Tool Inventory](mcp-tool-inventory.md) — `ssot:true` · updated 2026-10-24
+- [MCP Tool Inventory](mcp-tool-inventory.md) — `ssot:true` · updated 2026-12-03
 
 ### Governance (1)
 

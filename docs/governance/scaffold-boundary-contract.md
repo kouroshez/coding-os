@@ -117,18 +117,19 @@ The consumer project's hook reads `.coding-os/scaffold-boundary.yaml` at runtime
 
 ## Hook integration
 
-`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, else the Python the `cos` install uses, on the path normalised to the project:
+`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, else the Python the `cos` install uses. The project is the folder holding `$COS_STATE_DIR`, never the shell's working directory; the path is normalised against it by name first (a forbidden folder that is a symlink stays checked), by resolved path only when the name falls outside, and to the on-disk letter case:
 
 ```
 on Write/Edit of <path>:
-  owner = longest file_patterns match, else the longest root that holds <path>
-          and no more precise forbid covers it (a service keeps a sibling
-          service's source language out)
+  owner = longest file_patterns match, else the longest root that holds <path>;
+          neither may reach a forbid more precise than its own base (a
+          service keeps a sibling service's source language out)
   if no owner and <path> is under some stack's forbids_writing_in:
     BLOCK
   otherwise allow  (also when the file is missing; a file that does not parse,
-                    an unreadable file, or a Python without PyYAML, logs a WARN
-                    with its reason to `cos hooks-log`)
+                    an unreadable file, a Python without PyYAML, or a path
+                    outside the project, logs a WARN with its reason to
+                    `cos hooks-log`)
 ```
 
 ## Authoring rules
