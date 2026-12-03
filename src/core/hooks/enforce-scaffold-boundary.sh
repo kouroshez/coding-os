@@ -2,7 +2,7 @@
 # PreToolUse Write|Edit — block edits that violate scaffold-boundary.yaml.
 #
 # Reads the aggregated boundary file at $COS_STATE_DIR/scaffold-boundary.yaml
-# (written by `cos init` when stacks are installed). When the file is absent
+# (rebuilt by init, add-stack, remove-stack and update). When the file is absent
 # or no boundary applies, the hook exits 0 — no policy means no enforcement.
 #
 # Boundary semantics (see docs/governance/scaffold-boundary-contract.md):

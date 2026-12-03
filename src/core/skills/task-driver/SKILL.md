@@ -41,7 +41,7 @@ You are in task-management mode. Apply these rules mechanically.
    to transition — not an `Edit` on the MD file.
 
 2. **Rule 15 — tasks are pointers, not specs.** Never inline content from
-   `docs/**`, `src/core/rules/**`, `CLAUDE.md`, or `AGENTS.md`. If you find
+   `docs/**`, the always-active rules, `CLAUDE.md`, or `AGENTS.md`. If you find
    yourself writing >800 tokens of task body: stop, find the doc to link,
    or create a new doc (Documenter role) and link to it.
 
@@ -266,4 +266,4 @@ The order is fixed: **task-driver lifecycle → thinking_os classify → domain 
 - [docs/governance/task-lifecycle.md](../../../docs/governance/task-lifecycle.md) — canonical lifecycle spec.
 - [thinking_os](../thinking_os/SKILL.md) — Complexity Gate before any code change.
 - [search](../search/SKILL.md) — `cos_task_search` for reconciliation.
-- [src/scripts/task-lint.sh](src/scripts/task-lint.sh) — lint TASK-*.md files (frontmatter + sections + Rule 14 size cap).
+- `cos task-validate TASK-NNN` — checks a task file's frontmatter and required sections.

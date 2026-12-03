@@ -1,6 +1,6 @@
 # Test Discipline (Always Active)
 
-> **Hard rule:** Run only the Verification-Matrix command for what changed (SSOT: **AGENTS.md § Verification Matrix** — deliberately not duplicated here). Never `pytest tests/` mid-task — the `test-governor` hook BLOCKs it without an audited override. The suite is ~8,510 tests / ~28 min wall-clock; a full sweep melts a laptop running concurrent sessions. Measurements + spec: [test-governance.md](../../docs/engineering/test-governance.md). If one file matches two matrix rows, run both — still cheaper than a sweep.
+> **Hard rule:** Run only the Verification-Matrix command for what changed (SSOT: **AGENTS.md § Verification Matrix** — deliberately not duplicated here). Never `pytest tests/` mid-task — the `test-governor` hook BLOCKs it without an audited override. A full sweep takes many minutes and starves a laptop running concurrent sessions. coding-os's measurements and spec: [test-governance.md](../../docs/engineering/test-governance.md) in the coding-os repo. If one file matches two matrix rows, run both — still cheaper than a sweep.
 
 ## Enforcement + the verify ledger
 
@@ -10,7 +10,7 @@
 
 ## Run the deliverable, not just its proxy (Critical Rule 26)
 
-A green pytest suite proves the *units* import under the harness — **not** that the delivered executable runs: `pytest` puts the package on `sys.path`; `python path/to/script.py` does not, so an import that passes under test still crashes as `ModuleNotFoundError` when run directly (the `nightly.py` incident). Before `cos task-move --to testing` and before handing the user any command or claiming a behaviour:
+A green pytest suite proves the *units* import under the harness — **not** that the delivered executable runs: `pytest` puts the package on `sys.path`; `python path/to/script.py` does not, so an import that passes under test still crashes as `ModuleNotFoundError` when run directly. Before `cos task-move --to testing` and before handing the user any command or claiming a behaviour:
 
 - **Smoke-run the artifact end-to-end** — `--help`, `--dry-run`, or a real invocation, from the same entry the user/cron uses. Reading the code is not verification; `--slug` vs `--project` is settled by running `--help`, never by reading the parameter name.
 - **A command you paste to the user is a claim** — only paste one you executed this session.
@@ -29,10 +29,10 @@ Runtime sibling of [api-contract-discipline.md](api-contract-discipline.md): don
 
 ## Full sweep is allowed only for
 
-Pre-merge / pre-release final gate · a cross-cutting refactor touching ≥3 matrix rows · explicit user ask ("run all tests"). Say so out loud first ("Running full sweep — expect ~30 min"), then:
+Pre-merge / pre-release final gate · a cross-cutting refactor touching ≥3 matrix rows · explicit user ask ("run all tests"). Say so out loud first ("Running full sweep — expect a long run"), then prefix the project's full test command (in coding-os, `uv run pytest tests/ -q`):
 
 ```bash
-COS_FULL_SWEEP_OK=1 COS_OVERRIDE_REASON='pre-merge final gate' nice -n 19 uv run pytest tests/ -q
+COS_FULL_SWEEP_OK=1 COS_OVERRIDE_REASON='pre-merge final gate' nice -n 19 <full test command>
 ```
 
 ## Before writing any test/script/function/feature

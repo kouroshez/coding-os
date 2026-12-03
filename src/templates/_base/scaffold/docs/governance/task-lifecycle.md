@@ -1,7 +1,7 @@
 <!-- domain:DOCS | layer:policy | ssot:true | updated:2026-05-08 | module:tasks -->
 # Task Lifecycle Policy
 
-> P: Canonical lifecycle for creating, executing, and closing tasks under the Scrumban model (`src/core/board_os/`).
+> P: Canonical lifecycle for creating, executing, and closing tasks under the Scrumban model (`cos board`).
 > R: Creating a task, transitioning status, or aligning task scripts and templates.
 > S: Reading existing task content unrelated to lifecycle change.
 > N: [docs-system.md](docs-system.md), [agent-workflow.md](agent-workflow.md), [_templates/task-detail.md](_templates/task-detail.md)
@@ -11,7 +11,7 @@
 ## SSOT and Mirrors
 
 - `docs/tasks/TASK-###-slug.md` — **canonical detail file**. One per active or completed task. File frontmatter and body are the source of truth.
-- `src/core/board_os/db.py` (table `tasks`) — **derived mirror**. Mtime-incremental sync from the detail files; never edited by hand.
+- The `tasks` table in `.coding-os/coding-os.db` — **derived mirror**. Synced from the detail files by modification time; never edited by hand.
 - `cos board` / `cos board --web` — **live view** rendered from the DB.
 
 There is no flat `docs/tasks.md` index. Status is read from frontmatter, not from a top-level checkbox file.
@@ -37,7 +37,7 @@ Backlog entries that are not yet started may live in `cos board` (icebox status)
 
 - Move the task to `in_progress` before any substantial Write/Edit. Hooks block code edits without an active task marker.
 - Complexity Gate (AGENTS.md § Core Loop) runs in Classify before Orient. The gate's Dimension Map and Read List inform the rest of the loop and are recorded in the task's Notes when non-trivial.
-- Keep Work Log up to date as you go — one bullet per meaningful checkpoint. The CLI's `cos work-log TASK-NNN "note"` is preferred so the DB cache (`work_log_last_5`) stays fresh.
+- Keep Work Log up to date as you go — one bullet per meaningful checkpoint. Append with the `cos_work_log_append` tool so the DB cache (`work_log_last_5`) stays fresh; Claude's hooks also record each edit. `cos task-log TASK-NNN` shows the log.
 - Use `Given / When / Then` for Acceptance criteria.
 - Move to `complete` only after Verification Matrix tests for the changed surface pass. Untested error paths fail the gate.
 - Search the repo and the graph before creating any new file, pattern, or rule. Reuse beats reinvention.
@@ -84,7 +84,7 @@ Optional sections:
 | Move to testing | `cos task-move TASK-NNN --to testing` | `cos_task_move` → `testing` |
 | Complete | `cos task-done TASK-NNN` | `cos_task_move` → `complete` |
 | Block | `cos task-move TASK-NNN --to blocked` | `cos_task_move` → `blocked` |
-| Append work log | `cos work-log TASK-NNN "note"` | `cos_work_log_append` |
+| Append work log | — (`cos task-log TASK-NNN` shows it) | `cos_work_log_append` |
 | Daily standup | `cos daily` | `cos_task_daily` |
 | WIP check | `cos wip` | `cos_task_wip_check` |
 | Pick next | `cos task-pick` | `cos_task_pick` |

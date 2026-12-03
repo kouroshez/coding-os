@@ -29,10 +29,10 @@ This file is the procedural reference both rules point to.
 
 ### 1. Classify
 
-Run the Complexity Gate (Q1 Cynefin × Q2 dimensions). `CLEAR 1` (trivial typo / docstring) is the only path that skips Steps 2–4, and it is refused for an implementation request — record it with `cos_classify_prompt`, or via:
+Run the Complexity Gate (Q1 Cynefin × Q2 dimensions). `CLEAR 1` (trivial typo / docstring) is the only path that skips Steps 2–4, and it is refused for an implementation request — record it with `cos_classify_prompt`, or via (the hook dir is `.claude/hooks/` for Claude, `.codex/hooks/` for Codex):
 
 ```bash
-bash src/core/hooks/write-state.sh .coding-os/<agent>/.thinking_os-gate "CLEAR 1"
+bash .claude/hooks/write-state.sh .thinking_os-gate "CLEAR 1"
 ```
 
 Anything else → continue.
@@ -68,8 +68,8 @@ If the doc cites other docs via `Read next:` / `> N:` lines, walk **one hop** of
 Record the doc path(s) you actually read into the session anchor:
 
 ```bash
-bash src/core/hooks/write-state.sh \
-  "$COS_AGENT_DIR/.doc-anchor" \
+bash .claude/hooks/write-state.sh \
+  .doc-anchor \
   "$(cat <<'EOF'
 ses-<session-id> task:<task-id>
 - docs/engineering/<spec>.md

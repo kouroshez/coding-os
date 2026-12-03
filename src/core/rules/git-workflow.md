@@ -47,7 +47,7 @@ The tier is a rule the agent follows even where no platform gate enforces it: as
 
 ## Commit Message Contract (Always Active)
 
-> **Hard rule:** Conventional-Commit title ≤100 chars · body ≤3 non-empty lines · no agent/AI attribution · no `Co-Authored-By:` trailers · no quoted user prompts. Enforced by `enforce-commit-message.sh` (agent) + the git `commit-msg` hook (human/GUI; install once per repo: `bash src/scripts/install-git-hooks.sh`). Why every line is permanent: [coding-os critical-rules.md § Rule 24](../../docs/governance/critical-rules.md#rule-24--commit-message-contract).
+> **Hard rule:** Conventional-Commit title ≤100 chars · body ≤3 non-empty lines · no agent/AI attribution · no `Co-Authored-By:` trailers · no quoted user prompts. Enforced by `enforce-commit-message.sh` (agent) + the git `commit-msg` hook (human/GUI; `cos init` installs it, and in the coding-os repo `bash src/scripts/install-git-hooks.sh` does). Why every line is permanent: [coding-os critical-rules.md § Rule 24](../../docs/governance/critical-rules.md#rule-24--commit-message-contract).
 
 ### Hard fails (will BLOCK — enforced by `check_commit_message.py`)
 

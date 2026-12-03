@@ -18,7 +18,7 @@ Read next: any of the entries below.
 - [Documentation System Policy](docs-system.md) — `ssot:true` · updated 2026-05-08
 - [Task Lifecycle Policy](task-lifecycle.md) — `ssot:true` · updated 2026-05-08
 - [Docs-First Protocol](docs-first-protocol.md) — `ssot:true` · updated 2026-05-10
-- [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-05-13
+- [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-12-04
 
 ### Reference (1)
 

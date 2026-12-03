@@ -206,7 +206,7 @@ state_dir = Path(os.environ.get("COS_STATE_DIR", project_root / ".coding-os"))
 hub_url = f"http://{settings.hub_host}:{settings.hub_port}"
 
 # BAD — right on exactly one laptop
-state_dir = Path("/Users/ciro/Files/Project/coding-os/.coding-os")
+state_dir = Path("/Users/alice/projects/shop/.coding-os")
 hub_url = "http://127.0.0.1:9188"
 default_model = "<vendor>-<model>-<version>"   # a provider's catalog is not your constant
 ```

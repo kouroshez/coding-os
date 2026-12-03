@@ -14,7 +14,7 @@ directories rather than one shared folder. So a single canonical source is achie
 symlink per root:
 
 ```bash
-SRC="$HOME/Files/Project/coding-os/src/core/skills/motion-review"
+SRC="<your coding-os checkout>/src/core/skills/motion-review"
 
 mkdir -p "$HOME/.claude/skills" "$HOME/.codex/skills"
 ln -sfn "$SRC" "$HOME/.claude/skills/motion-review"

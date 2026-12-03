@@ -14,7 +14,7 @@ use it deliberately before any non-trivial code edit. The graph is the
 third retrieval layer (CLAUDE.md Three-Layer Retrieval) — use it when
 tree-grep or past-memory searches return noise.
 
-Read when: Editing `src/core/**` or `src/cli/**`, producing a rename plan,
+Read when: Editing code other modules depend on, producing a rename plan,
 auditing API/MCP contracts, answering "what depends on X".
 
 Skip when: You already know the blast radius, or the change is a

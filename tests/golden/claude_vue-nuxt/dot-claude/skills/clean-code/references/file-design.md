@@ -44,7 +44,7 @@ Anything two siblings need goes in a leaf module that imports neither.
 A suite can stay green while a moved body quietly lost a line: a dropped
 `return` on a `-> dict` function made every caller compare `None != None`, and
 `cos doctor` reported a broken adapter as healthy. One command, seconds not
-minutes:
+minutes, in coding-os:
 
 ```bash
 uv run python src/scripts/check_split_parity.py <pre-split-ref> <old-path> <package-dir>

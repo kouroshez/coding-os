@@ -263,4 +263,4 @@ Gate coverage in CI (coverage.py JSON or Cobertura XML):
 - [observability](../observability/SKILL.md) — CI signal hygiene (don't trust a green run with broken telemetry).
 - [search](../search/SKILL.md) — finding existing tests before adding new ones.
 - api-design — contract test seam.
-- src/core/rules/test-discipline.md — matrix-targeted test command discipline for this repo.
+- The `test-discipline` rule — matrix-targeted test command discipline.

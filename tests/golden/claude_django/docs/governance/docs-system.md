@@ -91,14 +91,14 @@ Playbook read packs must not exceed 10 files. Most tasks need 3-6; complex multi
 **Single SSOT (Scrumban):**
 
 - `docs/tasks/TASK-###-slug.md` — **canonical detail file**. One per active or completed task. Holds frontmatter (swimlane / kind / epic / labels / status / priority / appetite / depends_on / blocked_by / references), Outcome, Read First, Acceptance, Work Log, Rollback. Authored from `docs/governance/_templates/task-detail.md`. Token cap: warn ≥1.5k, block ≥3k (Rule 14).
-- `cos board` (or `cos board --web`) — **live view** rendered from `src/core/board_os/db.py`. The DB is a derived mirror of the detail files (mtime-incremental sync); the file is SSOT, the DB is the index.
+- `cos board` (or `cos board --web`) — **live view** rendered from `.coding-os/coding-os.db`. The DB is a derived mirror of the detail files (mtime-incremental sync); the file is SSOT, the DB is the index.
 - Status transitions go through `cos task-move` / `cos task-start` / `cos task-done` (or the MCP `cos_task_*` family). These write the detail-file frontmatter and the DB atomically — never edit status by hand in only one place.
 - There is no flat `docs/tasks.md` index. The legacy index file has been retired in favor of `cos board` + per-task detail files.
 
 **Lifecycle:**
 
 - A task is created via `cos task-create` (writes both the detail file and the DB row).
-- Once a task is in_progress, completed, or blocked → the detail file under `docs/tasks/` is REQUIRED. DB-only mode exists in `src/core/board_os/workflow.py` but is reserved for migrations and tests, never normal authoring.
+- Once a task is in_progress, completed, or blocked → the detail file under `docs/tasks/` is REQUIRED. A task without a detail file exists only in migrations and tests, never in normal authoring.
 - Companion docs (checklists, research annexes that would break the 3k cap) use `layer:reference`, link back to the parent task, and never carry canonical status.
 - `docs/governance/_templates/task-detail.md` is a template reference, not a live task record. Do not edit it as if it were a task.
 
