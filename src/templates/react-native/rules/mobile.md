@@ -21,7 +21,7 @@ paths:
 5. **a11y on every interactive element.** `accessibilityRole` + `accessibilityLabel` mandatory.
 6. **Offline mutations queue.** User-mutating actions go through `src/mobile/sync/queue.ts` — never direct API calls during a write.
 7. **Native bridges require an ADR.** No fork to Swift / Kotlin without `docs/architecture/adr/ADR-NNN-*.md`.
-8. **Boundary.** May import from `src/shared/`. Never from `src/frontend/`, `src/backend/`, `src/ai-service/`.
+8. **Boundary.** May import from `src/shared/`. Never from `src/frontend/` or `src/backend/`.
 
 ## Pre-commit checklist
 

@@ -3,7 +3,7 @@
 
 > P: Routes mobile-specific tasks to anatomy.md, the right rules file, and verification commands.
 > R: Picking up any task whose primary work happens in `src/mobile/`.
-> S: Working on web / backend / ai-service code.
+> S: Working on web or backend code.
 > N: [../engineering/mobile-rules.md](../engineering/mobile-rules.md), [../engineering/offline-first.md](../engineering/offline-first.md), [../engineering/accessibility-mobile.md](../engineering/accessibility-mobile.md)
 
 ## When to use

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import warnings
 from pathlib import Path
 
 import pytest
@@ -243,40 +242,30 @@ def test_root_collisions_only_within_same_category() -> None:
 
 
 def test_forbids_writing_in_references_real_subtrees() -> None:
-    # Collect all roots installed in the meta-repo's stack set.
+    # A forbid names a root some stack declares (src/frontend before a frontend
+    # is installed is fine). A root no stack declares, like the old
+    # src/ai-service, is an authoring error. The meta stack forbids coding-os's
+    # own generated dirs (.claude/, dist/), which no stack owns by design.
     all_roots: set[str] = set()
     for boundary_path in _stack_boundary_files():
         data = yaml.safe_load(boundary_path.read_text(encoding="utf-8"))
         for root in data.get("roots") or []:
             all_roots.add(root.rstrip("/"))
-
-    # Teeth against a vacuous pass: if boundary-fixture discovery silently
-    # breaks (files moved/renamed), all_roots is empty and the unowned-root
-    # check below becomes a no-op. The unowned-root finding stays advisory
-    # (legit non-stack forbids like .claude/ exist), but discovery working
-    # at all is a hard invariant.
     assert all_roots, "no stack roots discovered — boundary fixtures missing or renamed"
+    all_roots.add("shared")
 
     issues: list[str] = []
     for boundary_path in _stack_boundary_files():
+        if boundary_path.parent.name == "meta":
+            continue
         data = yaml.safe_load(boundary_path.read_text(encoding="utf-8"))
         for forbidden in data.get("forbids_writing_in") or []:
-            stripped = forbidden.rstrip("/")
-            if stripped not in all_roots:
+            if forbidden.rstrip("/") not in all_roots:
                 issues.append(
-                    f"{boundary_path.relative_to(REPO_ROOT)} forbids writes "
-                    f"in '{forbidden}' but no installed stack owns that root."
+                    f"{boundary_path.relative_to(REPO_ROOT)} forbids '{forbidden}', "
+                    "a root no stack declares."
                 )
-    # forbids_writing_in legitimately contains non-stack-root paths (.claude/,
-    # src/ai-service/, …) — generated/adapter dirs that no stack "owns" yet
-    # are valid forbid targets. So an unowned-root reference is informational,
-    # not a defect: surface it via a warning (visible in `-W` / CI logs)
-    # rather than a silent skip or a false-positive hard failure.
-    if issues:
-        warnings.warn(
-            "forbids_writing_in references unowned subtrees: " + " ; ".join(issues),
-            stacklevel=2,
-        )
+    assert not issues, " ; ".join(issues)
 
 
 # ---------------------------------------------------------------------------

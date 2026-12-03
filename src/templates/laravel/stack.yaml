@@ -61,6 +61,6 @@ dimensions:
   - {name: "Form Request / validation", read_files: ["docs/engineering/laravel-rules.md", "docs/api-contracts/error-format.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.php", "src/services/laravel/**/*.php"], primary: laravel, secondary: [php, clean-code, backend-fundamentals, api-design, security-web, testing-strategy]}
+  - {globs: ["src/backend/**/*.php"], primary: laravel, secondary: [php, clean-code, backend-fundamentals, api-design, security-web, testing-strategy]}
   - {globs: ["src/backend/**/Models/**/*.php", "src/backend/**/database/**/*.php"], primary: laravel, secondary: [php, clean-code, db-design]}
   - {globs: ["src/backend/**/Middleware/**/*.php", "src/backend/**/auth*.php"], primary: laravel, secondary: [php, security-web, clean-code]}

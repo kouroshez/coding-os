@@ -64,7 +64,7 @@ dimensions:
   - {name: "Auth / permissions",    read_files: ["docs/playbooks/security-review.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.py", "src/services/django/**/*.py"], primary: python-django, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.py"], primary: python-django, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/models.py", "src/backend/**/migrations/*.py"], primary: python-django, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/auth*.py", "src/backend/**/permissions.py"], primary: python-django, secondary: [auth-patterns, security-web, clean-code]}
 

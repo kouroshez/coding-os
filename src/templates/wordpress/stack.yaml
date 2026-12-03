@@ -56,5 +56,5 @@ dimensions:
   - {name: "REST route / security", read_files: ["docs/engineering/wordpress-rules.md", "docs/api-contracts/error-format.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.php", "src/services/wordpress/**/*.php"], primary: wordpress, secondary: [php, clean-code, security-web]}
+  - {globs: ["src/backend/**/*.php"], primary: wordpress, secondary: [php, clean-code, security-web]}
   - {globs: ["src/backend/plugin/**/*.php"], primary: wordpress, secondary: [php, clean-code, security-web, api-design]}

@@ -3,7 +3,7 @@
 
 > P: Canonical file map and entity recipes for the Django + DRF stack.
 > R: Adding any `.py` under `src/backend/`, or routing a backend-API task.
-> S: Working on frontend / mobile / ai-service code.
+> S: Working on frontend or mobile code.
 > N: [SKILL.md](../SKILL.md), [scaffold-boundary.yaml](../../../scaffold-boundary.yaml)
 
 > Nav: [Skill](../SKILL.md)
@@ -114,4 +114,4 @@ Mirrored. Tests live under `src/backend/<app>/tests/test_<name>.py` — never co
 - ✓ Cross-app imports OK only via published `services/` and `selectors/`.
 - ✗ Views may NOT call other apps' models directly — go through services.
 - ✗ Models may NOT import from views or serializers.
-- ✗ `src/backend/` may NOT import from `src/frontend/`, `src/mobile/`, `src/ai-service/`.
+- ✗ `src/backend/` may NOT import from `src/frontend/` or `src/mobile/`.

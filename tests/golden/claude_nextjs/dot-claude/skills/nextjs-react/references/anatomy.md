@@ -3,7 +3,7 @@
 
 > P: Canonical file map and entity recipes for the Next.js stack — agents read this BEFORE writing any frontend file.
 > R: Adding any `.ts` / `.tsx` file, or routing a frontend task.
-> S: Working on backend / mobile / ai-service code.
+> S: Working on backend or mobile code.
 > N: [SKILL.md](../SKILL.md), scaffold-boundary.yaml
 
 > Nav: [Skill](../SKILL.md)
@@ -110,7 +110,7 @@ Colocated. `users/user-card.tsx` ⇄ `users/user-card.test.tsx`. E2E lives under
 #### Dependency rules
 
 - ✓ `src/frontend/` may import from `src/shared/`, `src/shared/types/`, `src/shared/contracts/`.
-- ✗ `src/frontend/` may NOT import from `src/backend/`, `src/mobile/`, `src/ai-service/`.
+- ✗ `src/frontend/` may NOT import from `src/backend/` or `src/mobile/`.
 - ✓ `src/frontend/components/` may import from `src/frontend/lib/`.
 - ✗ `src/frontend/lib/` may NOT import from `src/frontend/components/` (one-way).
 - ✗ Server Components may NOT import client-only hooks.

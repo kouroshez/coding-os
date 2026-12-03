@@ -223,7 +223,7 @@ def sync_module_docs(
     moves any backup back. Idempotent — a doc is tagged by exactly one module."""
     from cli.main import module_scaffold_doc_rels
 
-    rels = module_scaffold_doc_rels(tuple(templates), module_id)
+    rels = module_scaffold_doc_rels(tuple(templates), module_id, project)
     if not rels:
         return {"module": module_id, "pruned": [], "restored": []}
     backup_root = project / ".coding-os" / "pruned-docs"

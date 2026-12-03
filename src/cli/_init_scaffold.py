@@ -250,7 +250,9 @@ def _apply_doc_conditions(
     return False, "\n".join(out)
 
 
-def module_scaffold_doc_rels(templates: tuple[str, ...], module_id: str) -> list[str]:
+def module_scaffold_doc_rels(
+    templates: tuple[str, ...], module_id: str, project: Path | None = None
+) -> list[str]:
     """Consumer-relative paths of scaffold `.md` docs tagged `| module:<module_id>`.
 
     Reuses the source-root + relocation mapping of the scaffold overlay so the
@@ -259,7 +261,7 @@ def module_scaffold_doc_rels(templates: tuple[str, ...], module_id: str) -> list
     copy has its tag STRIPPED at init, so drift/prune must map via the tagged
     SOURCE, never the untagged destination."""
     registry = _get_stack_registry()
-    relocations = _service_relocations(templates)
+    relocations = _service_relocations(templates, project)
     sources: list[tuple[Path, str | None]] = [(TEMPLATES_DIR / "_base" / "scaffold", None)]
     for name in templates:
         stack_root = registry[name].source_dir if name in registry else TEMPLATES_DIR / name
@@ -295,13 +297,13 @@ def module_scaffold_doc_rels(templates: tuple[str, ...], module_id: str) -> list
     return sorted(rels)
 
 
-def _service_relocations(templates: tuple[str, ...]) -> dict[str, str]:
+def _service_relocations(templates: tuple[str, ...], project: Path | None = None) -> dict[str, str]:
     """stack-id → relocated root for stacks whose structure.root collides.
 
     Thin wrapper over the SSOT in cli.stack_registry (shared with
     cli.update._aggregate_world); see project-anatomy.md.
     """
-    return service_relocations(_get_stack_registry(), templates)
+    return service_relocations(_get_stack_registry(), templates, project)
 
 
 def _overlay_scaffold(
@@ -343,7 +345,7 @@ def _overlay_scaffold(
         if lang_dir.exists():
             sources.append((lang_dir, None))
 
-    relocations = _service_relocations(templates)
+    relocations = _service_relocations(templates, project)
 
     from cli.subsystems import module_state
 
@@ -421,7 +423,7 @@ def _name_relocated_root(content: str, declared_root: str, relocated_root: str |
     # A relocated stack's pages name the root its code lives under.
     if not (declared_root and relocated_root):
         return content
-    return re.sub(re.escape(declared_root) + r"(?![\w-])", relocated_root, content)
+    return re.sub(re.escape(declared_root) + r"(?![\w-]|/services/)", relocated_root, content)
 
 
 def unlink_missing_in(written: list[Path], project: Path) -> None:

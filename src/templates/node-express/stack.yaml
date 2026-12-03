@@ -58,6 +58,6 @@ dimensions:
   - {name: "Request validation / DTO", read_files: ["docs/engineering/express-rules.md", "docs/api-contracts/error-format.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.ts", "src/services/node-express/**/*.ts"], primary: node-express, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.ts"], primary: node-express, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/repositories/**/*.ts", "src/backend/**/db/**/*.ts"], primary: node-express, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/middleware/auth*.ts", "src/backend/**/auth*.ts"], primary: node-express, secondary: [auth-patterns, security-web, clean-code]}

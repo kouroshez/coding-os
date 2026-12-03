@@ -114,4 +114,4 @@ Mirrored. Tests live under `src/backend/tests/test_<name>.py` — never colocate
 - ✓ `src/backend/repositories/` may import from `src/backend/db/`.
 - ✗ Routers may NOT touch DB models directly — go through services + repositories.
 - ✗ Schemas may NOT import services or repositories.
-- ✗ `src/backend/` may NOT import from `src/frontend/`, `src/mobile/`, `src/ai-service/`.
+- ✗ `src/backend/` may NOT import from `src/frontend/` or `src/mobile/`.

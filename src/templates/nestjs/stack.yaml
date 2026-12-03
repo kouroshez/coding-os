@@ -63,6 +63,6 @@ dimensions:
   - {name: "Guard / auth",          read_files: ["docs/engineering/nestjs-rules.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.ts", "src/services/nestjs/**/*.ts"], primary: nestjs, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.ts"], primary: nestjs, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/*.service.ts", "src/backend/**/repositories/**/*.ts", "src/backend/**/db/**/*.ts"], primary: nestjs, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/*.guard.ts", "src/backend/**/auth*.ts"], primary: nestjs, secondary: [auth-patterns, security-web, clean-code]}

@@ -53,6 +53,7 @@ class TestProjectAnatomy:
         init = ["init", "-a", "claude", "-d", str(project), "-t", "fastapi"]
         assert runner.invoke(cli, [*init, "--no-index", "--no-register"]).exit_code == 0
         boundary = project / ".coding-os" / "scaffold-boundary.yaml"
+        assert "!.coding-os/scaffold-boundary.yaml" in (project / ".gitignore").read_text()
 
         def stacks() -> list[str]:
             return [e["stack"] for e in yaml.safe_load(boundary.read_text())["stacks"]]

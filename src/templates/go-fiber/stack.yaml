@@ -54,6 +54,6 @@ dimensions:
   - {name: "Request validation / DTO", read_files: ["docs/engineering/fiber-rules.md", "docs/api-contracts/error-format.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.go", "src/services/go-fiber/**/*.go"], primary: go-fiber, secondary: [clean-code, backend-fundamentals, api-design, hexagonal-architecture, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.go"], primary: go-fiber, secondary: [clean-code, backend-fundamentals, api-design, hexagonal-architecture, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/db/**/*.go", "src/backend/**/migrations/**/*.go", "src/backend/**/repository/**/*.go"], primary: go-fiber, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/auth*.go", "src/backend/**/middleware/auth*.go"], primary: go-fiber, secondary: [auth-patterns, security-web, clean-code]}

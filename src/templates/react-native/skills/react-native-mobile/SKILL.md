@@ -107,7 +107,7 @@ Otherwise: stay in TypeScript.
 
 ## 9. Boundary
 
-`src/mobile/` may import from `src/shared/`. Never from `src/frontend/`, `src/backend/`, or `src/ai-service/`. Cross-stack contracts live in `src/shared/types/` and `src/shared/contracts/`.
+`src/mobile/` may import from `src/shared/`. Never from `src/frontend/` or `src/backend/`. Cross-stack contracts live in `src/shared/types/` and `src/shared/contracts/`.
 
 Boundary SSOT: `.coding-os/scaffold-boundary.yaml`.
 

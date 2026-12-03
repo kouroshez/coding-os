@@ -60,6 +60,6 @@ dimensions:
   - {name: "Security / authorization", read_files: ["docs/engineering/spring-boot-rules.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.java", "src/services/spring-boot/**/*.java"], primary: spring-boot, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.java"], primary: spring-boot, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/*Repository.java", "src/backend/**/repository/**/*.java", "src/backend/**/*Entity.java"], primary: spring-boot, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/*SecurityConfig.java", "src/backend/**/security/**/*.java", "src/backend/**/Auth*.java"], primary: spring-boot, secondary: [auth-patterns, security-web, clean-code]}

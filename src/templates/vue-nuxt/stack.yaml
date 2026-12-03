@@ -57,5 +57,5 @@ dimensions:
   - {name: "Composable / state",  read_files: ["docs/playbooks/nuxt-app.md"]}
 
 skill_enforcement:
-  - {globs: ["src/frontend/**/*.{vue,ts}", "src/services/vue-nuxt/**/*.{vue,ts}"], primary: vue-nuxt, secondary: [clean-code, frontend-fundamentals, frontend-design, a11y, performance, testing-strategy]}
+  - {globs: ["src/frontend/**/*.{vue,ts}"], primary: vue-nuxt, secondary: [clean-code, frontend-fundamentals, frontend-design, a11y, performance, testing-strategy]}
   - {globs: ["src/frontend/**/composables/**/*.ts", "src/frontend/**/stores/**/*.ts"], primary: vue-nuxt, secondary: [state-management, clean-code, frontend-fundamentals]}

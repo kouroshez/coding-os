@@ -43,6 +43,16 @@ def test_rule_paths_match_the_stack_yaml_globs(rule: Path, globs: list[str]) -> 
     assert "globs" not in front and "alwaysApply" not in front
 
 
+@pytest.mark.parametrize(
+    ("rule", "globs"),
+    [entry for entry in _rule_entries() if entry[0].parent.parent.name != "meta"],
+    ids=lambda value: getattr(value, "name", ""),
+)
+def test_rule_paths_follow_a_relocated_stack(rule: Path, globs: list[str]) -> None:
+    """A stack placed under src/services/<id>/ beside a sibling keeps its rule loading."""
+    assert any(glob.startswith(f"src/services/{rule.parent.parent.name}/") for glob in globs)
+
+
 def _installed_candidates(stack: Path, link: str) -> list[Path]:
     # The agent reads the rule at <project>/.claude/rules/, so the link resolves
     # from there; map the project path back to the sources that produce it.

@@ -113,4 +113,4 @@ Colocated. `service.go` ⇄ `service_test.go` in the same package. Integration t
 - ✓ Middleware lives in `internal/middleware/` and may import from `internal/contracts/` only.
 - ✗ Repos may NOT import from services or handlers.
 - ✗ Domains may NOT import from sibling `internal/<other-domain>/` — go through `internal/contracts/`.
-- ✗ `src/backend/` may NOT import from `src/frontend/`, `src/mobile/`, `src/ai-service/`.
+- ✗ `src/backend/` may NOT import from `src/frontend/` or `src/mobile/`.

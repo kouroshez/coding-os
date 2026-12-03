@@ -372,7 +372,7 @@ def _check_module_doc_drift(project: Path, report: DoctorReport) -> None:
             templates = ()
         drift: list[str] = []
         for mid in disabled:
-            for rel in module_scaffold_doc_rels(templates, mid):
+            for rel in module_scaffold_doc_rels(templates, mid, project):
                 if (project / rel).is_file():
                     drift.append(f"{rel} (module '{mid}' off)")
         if drift:

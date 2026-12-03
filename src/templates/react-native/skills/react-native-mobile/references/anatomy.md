@@ -3,7 +3,7 @@
 
 > P: Canonical file map and entity recipes for the React Native + Expo stack.
 > R: Adding any `.ts` / `.tsx` under `src/mobile/`, or routing a mobile task.
-> S: Working on web / backend / ai-service code.
+> S: Working on web or backend code.
 > N: [SKILL.md](../SKILL.md), [scaffold-boundary.yaml](../../../scaffold-boundary.yaml)
 
 > Nav: [Skill](../SKILL.md)
@@ -132,7 +132,7 @@ Colocated. `medication/dose-card.tsx` ⇄ `medication/dose-card.test.tsx`. E2E f
 #### Dependency rules
 
 - ✓ `src/mobile/` may import from `src/shared/`, `src/shared/types/`, `src/shared/contracts/`.
-- ✗ `src/mobile/` may NOT import from `src/frontend/`, `src/backend/`, `src/ai-service/`.
+- ✗ `src/mobile/` may NOT import from `src/frontend/` or `src/backend/`.
 - ✓ `src/mobile/components/` may import from `src/mobile/lib/` and `src/mobile/store/`.
 - ✗ `src/mobile/lib/` may NOT import from `src/mobile/components/` (one-way).
 - ✗ `src/mobile/store/` may NOT import from `src/mobile/components/` (state below view).

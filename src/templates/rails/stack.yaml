@@ -67,6 +67,6 @@ dimensions:
   - {name: "Auth / rescue_from",      read_files: ["docs/engineering/rails-rules.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.rb", "src/services/rails/**/*.rb"], primary: rails, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.rb"], primary: rails, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/models/**/*.rb", "src/backend/**/migrate/**/*.rb"], primary: rails, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/controllers/concerns/auth*.rb", "src/backend/**/models/concerns/auth*.rb"], primary: rails, secondary: [auth-patterns, security-web, clean-code]}

@@ -58,7 +58,7 @@ dimensions:
   - {name: "Accessibility",     read_files: ["docs/engineering/accessibility-mobile.md"]}
 
 skill_enforcement:
-  - {globs: ["src/mobile/**/*.{ts,tsx}", "src/services/react-native/**/*.{ts,tsx}"], primary: react-native-mobile, secondary: [clean-code, frontend-fundamentals, mobile-fundamentals, a11y]}
+  - {globs: ["src/mobile/**/*.{ts,tsx}"], primary: react-native-mobile, secondary: [clean-code, frontend-fundamentals, mobile-fundamentals, a11y]}
   - {globs: ["src/mobile/**/components/**/*.{ts,tsx}", "src/mobile/**/screens/**/*.{ts,tsx}"], primary: react-native-patterns, secondary: [clean-code, react-native-mobile, state-management, performance]}
 
 commands:

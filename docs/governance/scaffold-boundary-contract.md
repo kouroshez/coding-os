@@ -1,7 +1,7 @@
 <!-- domain:DOCS | layer:policy | ssot:true | updated:2026-05-13 -->
 # Scaffold Boundary Contract
 
-> P: Defines `src/templates/<stack>/scaffold-boundary.yaml` — machine-readable subtree isolation rules so multi-stack projects (`src/mobile/` + `src/backend/` + `src/ai-service/`) can never write outside their lane.
+> P: Defines `src/templates/<stack>/scaffold-boundary.yaml` — machine-readable subtree isolation rules so multi-stack projects (`src/mobile/` + `src/backend/` + `src/frontend/`) can never write outside their lane.
 > R: Adding a new stack, debugging a `boundary mismatch` block, or auditing cross-stack import discipline.
 > S: Authoring code — read the per-stack `anatomy.md` instead.
 > N: [anatomy-contract.md](anatomy-contract.md), [docs-system.md](docs-system.md)
@@ -55,11 +55,11 @@ The directory (or directories) the stack writes into. A multi-stack project has 
 project/
   src/mobile/        ← react-native root
   src/backend/       ← go-fiber root
-  src/ai-service/    ← fastapi root
+  src/frontend/      ← nextjs root
   src/shared/        ← imports_from target (cross-stack types/contracts)
 ```
 
-A stack may declare multiple roots only when it legitimately produces files in disjoint trees. Two stacks claiming the same root = aggregator rejects at `cos init`.
+A stack may declare multiple roots only when it legitimately produces files in disjoint trees. Two stacks claiming the same root are each placed under `src/services/<id>/` at `cos init`; `cos add-stack` refuses one, because it never moves existing code.
 
 ### `file_patterns`
 
@@ -71,7 +71,7 @@ Globs whose match implies "this stack owns this file." `enforce-skill.sh` uses t
 | react-native | `src/mobile/**/*.{ts,tsx}` |
 | django | `src/backend/**/*.py` |
 | go-fiber | `src/backend/**/*.go` |
-| fastapi | `src/ai-service/**/*.py` |
+| fastapi (beside django) | `src/services/fastapi/**/*.py` |
 
 When two stacks could match (e.g. fastapi + django both want `**/*.py`), disambiguate with a more specific root prefix.
 
@@ -96,7 +96,6 @@ Hard list of subtrees this stack must never write to. PreToolUse Write/Edit hook
 forbids_writing_in:
   - src/mobile/
   - src/backend/
-  - src/ai-service/
 ```
 
 If the agent's active stack-skill is `nextjs-react` and it tries to Write `src/backend/api.go`, the hook blocks with:

@@ -21,7 +21,7 @@ paths:
 5. **a11y on every interactive element.** Wrap actionable widgets in `Semantics` (label + button/header role); icon-only buttons require a `tooltip`.
 6. **No hard-coded design tokens.** Read colours / spacing / text styles from `Theme.of(context)`, never literal hex / magic numbers.
 7. **`const` constructors by default.** A widget that can be `const` must be — it is the cheapest rebuild win.
-8. **Boundary.** May import from `src/shared/`. Never from `src/frontend/`, `src/backend/`, `src/ai-service/`.
+8. **Boundary.** May import from `src/shared/`. Never from `src/frontend/` or `src/backend/`.
 
 ## Pre-commit checklist
 
