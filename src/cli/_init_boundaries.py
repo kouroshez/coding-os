@@ -117,7 +117,7 @@ def _aggregate_scaffold_boundaries(
 
     aggregated = {
         "version": 1,
-        "generated_by": "src/cli/_aggregate_scaffold_boundaries",
+        "generated_by": "cos (rebuilt on init, add-stack, remove-stack and update)",
         "stacks": stacks_data,
     }
     content = yaml.safe_dump(aggregated, sort_keys=False, default_flow_style=False)

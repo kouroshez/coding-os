@@ -1,4 +1,4 @@
-<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-05-08 -->
+<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-12-03 -->
 # Task Lifecycle Policy
 
 > P: Canonical lifecycle for creating, executing, and closing tasks under the Scrumban model (`cos board`).
@@ -26,7 +26,7 @@ Transitions go through `cos task-*` (or the equivalent MCP tool). The CLI writes
 
 For any task that is `in_progress`, `testing`, `blocked`, or `complete`:
 
-- A primary detail file at `docs/tasks/TASK-###-slug.md` authored from `src/templates/task-detail.md`.
+- A primary detail file at `docs/tasks/TASK-###-slug.md` authored from `docs/governance/_templates/task-detail.md`.
 - A non-empty Work Log section once execution starts (transition gates check this).
 - An Outcome line at the top, plus Read First, Acceptance (Given/When/Then), and Rollback sections.
 - Optional companion reference docs only when the primary file would exceed the size cap (warn ≥1.5 k tokens, block ≥3 k — Rule 14).
@@ -44,7 +44,7 @@ Backlog entries that are not yet started may live in `cos board` (icebox status)
 
 ## Primary Task File Contract
 
-Required sections in this order (template lives at `src/templates/task-detail.md`):
+Required sections in this order (template lives at `docs/governance/_templates/task-detail.md`):
 
 - `## Outcome` — single sentence describing the externally visible result.
 - `## Read First` — annotated list of files and refs the executor should load before editing.

@@ -16,7 +16,7 @@
 src/templates/<stack>/scaffold-boundary.yaml
 ```
 
-One file per stack. Ships alongside `stack.yaml`. The aggregator merges every installed stack's boundary at `cos init` into the consumer project's `.coding-os/scaffold-boundary.yaml`.
+One file per stack. Ships alongside `stack.yaml`. The aggregator merges every installed stack's boundary into the consumer project's `.coding-os/scaffold-boundary.yaml` whenever the stack set changes.
 
 ## Schema
 
@@ -106,31 +106,27 @@ BLOCKED: stack 'nextjs' cannot write to src/backend/. Boundary defined at:
 Switch to the right skill or open a multi-stack task.
 ```
 
-## Aggregation at `cos init`
+## Aggregation
 
-When `cos init -t nextjs,go-fiber,react-native` runs, the CLI:
+`cos init`, `cos add-stack`, `cos remove-stack` and `cos update` rebuild the consumer's `.coding-os/scaffold-boundary.yaml` from the installed stacks (`materialize_commands` → `_aggregate_scaffold_boundaries`). The CLI:
 
-1. Reads each stack's `scaffold-boundary.yaml`.
-2. Validates every `roots` entry is unique across all installed stacks.
-3. Validates `imports_from` only references subtrees that exist in the merged set OR `src/shared/`.
-4. Writes `.coding-os/scaffold-boundary.yaml` in the consumer project — a flat list of every stack's boundary.
+1. Reads each installed stack's `scaffold-boundary.yaml`.
+2. Places stacks that share a root under `src/services/<id>/` and adds a wall: each forbids the other's service root.
+3. Rejects two stacks that still claim one root, and warns on a forbid naming a root no stack declares.
+4. Writes the merged file, which the project commits so a clone enforces the same boundary.
 
 The consumer project's hook reads `.coding-os/scaffold-boundary.yaml` at runtime; it does not re-read the meta-repo.
 
 ## Hook integration
 
-`src/core/hooks/enforce-skill.sh` (PreToolUse Write|Edit) consults the consumer's `.coding-os/scaffold-boundary.yaml`:
+`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with the interpreter `cos` itself uses:
 
 ```
 on Write/Edit of <path>:
-  matched_stack = first stack whose file_patterns matches <path>
-  active_stack = active skill's owner stack (from .coding-os/<agent>/.role)
-
-  if matched_stack and matched_stack != active_stack:
-    if <path> in any active stack's forbids_writing_in:
-      BLOCK
-    else:
-      WARN  # cross-stack edit allowed but flagged
+  owner = the installed stack whose roots/file_patterns hold <path>
+  if no owner and <path> is under some stack's forbids_writing_in:
+    BLOCK
+  otherwise allow  (also when the file is missing or does not parse)
 ```
 
 The hook is fire-and-forget for WARN, BLOCK for forbids — never silent.
@@ -144,7 +140,7 @@ The hook is fire-and-forget for WARN, BLOCK for forbids — never silent.
 
 ## Validation
 
-`tests/test_scaffold_boundary_contract.py` runs on every PR and asserts:
+`tests/test_anatomy_contract.py` runs on every PR and asserts:
 
 - Every `src/templates/<stack>/scaffold-boundary.yaml` parses as YAML.
 - Required keys present; types match.
@@ -155,6 +151,6 @@ The hook is fire-and-forget for WARN, BLOCK for forbids — never silent.
 ## Adding a stack
 
 1. Drop `src/templates/<stack>/scaffold-boundary.yaml` per schema above.
-2. Run `pytest tests/test_scaffold_boundary_contract.py -q` to verify.
+2. Run `pytest tests/test_anatomy_contract.py -q` to verify.
 3. Run `make manifest-regen` so `src/core/scaffold_manifest.json` picks the new stack up.
 4. Run a smoke `cos init -t <stack> --debug` to confirm aggregation works.

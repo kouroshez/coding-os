@@ -87,7 +87,7 @@ repo state before you start the procedure:
 | `scope` | `git diff <base>...HEAD` (base = first `$ARGUMENTS` token if it looks like a ref, else `main`) |
 | `scenarios` | the task's `## Acceptance` section |
 | `contracts` | `cos_graph_contracts` filtered to changed files |
-| `stack` | `src/templates/<id>/stack.yaml` of the enabled template (one stack per repo) |
+| `stack` | the stacks listed under `templates:` in `.coding-os.yaml` (one stack per repo) |
 | `nfr_targets` | `docs/_meta/nfr.yaml` if present, else `"none configured"` |
 | `coverage_target` | `docs/governance/coverage-policy.md` if present, else 80 |
 

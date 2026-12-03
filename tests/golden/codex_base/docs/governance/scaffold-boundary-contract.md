@@ -1,4 +1,4 @@
-<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-12-04 -->
+<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-12-03 -->
 # Scaffold Boundary Contract
 
 > P: What `.coding-os/scaffold-boundary.yaml` holds, how it is kept current, and what it blocks — so each stack in this project writes only inside its own subtree.

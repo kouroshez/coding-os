@@ -1,4 +1,4 @@
-<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-05-10 -->
+<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-12-03 -->
 # Docs-First Protocol
 
 > P: Mandatory procedure — docs are SSOT; code follows. Every code edit must trace to a doc and verify the doc still matches BEFORE writing.

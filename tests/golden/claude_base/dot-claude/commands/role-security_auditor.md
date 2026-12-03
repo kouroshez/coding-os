@@ -68,7 +68,7 @@ from repo state before starting the procedure:
 |---|---|
 | `task_id` | `cos_task_board(status_filter=["in_progress"])`, narrow by `$ARGUMENTS` if present |
 | `scope` | `git diff <base>...HEAD` (base = first `$ARGUMENTS` token if it looks like a ref, else `main`) |
-| `stack` | `src/templates/<id>/stack.yaml` of the enabled template |
+| `stack` | the stacks listed under `templates:` in `.coding-os.yaml` |
 | `domain` | `cos_doc_headers_by(domain=...)` or the active task's frontmatter |
 | `routes` | `cos_graph_contracts(kinds="http,mcp,grpc,event,websocket")` |
 | `dependencies` | parse `pyproject.toml` / `package.json` / `go.mod` per the detected stack |

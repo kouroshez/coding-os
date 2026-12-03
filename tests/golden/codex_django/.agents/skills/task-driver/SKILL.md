@@ -266,4 +266,4 @@ The order is fixed: **task-driver lifecycle → thinking_os classify → domain 
 - [docs/governance/task-lifecycle.md](../../../docs/governance/task-lifecycle.md) — canonical lifecycle spec.
 - [thinking_os](../thinking_os/SKILL.md) — Complexity Gate before any code change.
 - [search](../search/SKILL.md) — `cos_task_search` for reconciliation.
-- `cos task-validate TASK-NNN` — checks a task file's frontmatter and required sections.
+- `cos task-validate` — lints every task file's frontmatter and sections; with a task id it previews that task's next transition gate.

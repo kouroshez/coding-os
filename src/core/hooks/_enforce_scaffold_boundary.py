@@ -60,7 +60,7 @@ def main() -> int:
 
     # Collision (file owned by X but Y forbids the subtree) is a static
     # config bug, not a per-write concern — caught offline by
-    # `tests/test_scaffold_boundary_contract.py`. The hook only blocks
+    # `tests/test_anatomy_contract.py`. The hook only blocks
     # writes that are NOT owned by any installed stack AND fall under
     # another stack's `forbids_writing_in`.
     if owning_stack is None and violator is not None:

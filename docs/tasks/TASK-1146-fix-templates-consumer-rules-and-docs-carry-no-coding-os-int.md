@@ -5,7 +5,7 @@ swimlane: templates
 kind: bug
 epic: null
 labels: [ready, template-update]
-status: "in_progress"
+status: in_progress
 priority: P2
 appetite: 1d
 created: 2026-12-03
@@ -16,7 +16,6 @@ depends_on: []
 blocked_by: []
 references: []
 ---
-
 # TASK-1146: fix(templates): consumer rules and docs carry no coding-os internals
 
 **Outcome (one sentence):** The rules and docs a consumer project gets name only commands, paths and numbers that exist in that project: no coding-os test counts or incidents, no src/core or src/scripts paths, no cos work-log, and the scaffold boundary page describes the project's own boundary file.
@@ -34,3 +33,4 @@ A fresh nextjs render loads .claude/rules/test-discipline.md, which says "~8,510
 - **Given** the consumer scaffold-boundary page, **When** it is read, **Then** it describes .coding-os/scaffold-boundary.yaml, how it is rebuilt and what the hook blocks.
 
 ## Work Log
+- 2026-12-03 [claude]: commit 610090d29d — fix(templates): consumer rules and docs carry no coding-os internals

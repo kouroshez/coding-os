@@ -1,4 +1,4 @@
-<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-05-08 -->
+<!-- domain:DOCS | layer:policy | ssot:true | updated:2026-12-03 -->
 # Documentation System Policy
 
 Purpose: Define the canonical documentation taxonomy, naming rules, file headers, and navigation contract for all active docs.

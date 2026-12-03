@@ -22,4 +22,4 @@ CLI and desktop sessions receive the same project policy through the once-per-se
 
 - Agent supervision
 - Dispatcher contract
-- src/core/hooks/nudge-model-routing.sh — the per-session directive injector
+- The `nudge-model-routing` hook — the per-session directive injector
