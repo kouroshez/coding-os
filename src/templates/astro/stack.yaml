@@ -54,7 +54,7 @@ routing_entries:
   - "Content collection / SEO / metadata task → [Content & SEO Playbook](./playbooks/content-seo.md)"
 
 rules:
-  - {file: rules/frontend.md, globs: ["src/frontend/**/*.{ts,tsx,astro}"]}
+  - {file: rules/frontend.md, globs: ["src/frontend/**/*.{ts,tsx,astro}", "src/services/astro/**/*.{ts,tsx,astro}"]}
 
 commands:
   - {name: lint-frontend,  cmd: "npx --yes eslint . && cd src/frontend && npm run lint"}

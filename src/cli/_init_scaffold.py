@@ -405,6 +405,7 @@ def _overlay_scaffold(
                 continue
             content = _resolve_placeholders(content, substitutions)
             if src_file.suffix == ".md":
+                content = _name_relocated_root(content, declared_root, relocated_root)
                 skip_file, content = _apply_doc_conditions(content, disabled_modules, active_stacks)
                 if skip_file:
                     continue
@@ -414,6 +415,13 @@ def _overlay_scaffold(
             pages.append(dest)
 
     return copied
+
+
+def _name_relocated_root(content: str, declared_root: str, relocated_root: str | None) -> str:
+    # A relocated stack's pages name the root its code lives under.
+    if not (declared_root and relocated_root):
+        return content
+    return re.sub(re.escape(declared_root) + r"(?![\w-])", relocated_root, content)
 
 
 def unlink_missing_in(written: list[Path], project: Path) -> None:

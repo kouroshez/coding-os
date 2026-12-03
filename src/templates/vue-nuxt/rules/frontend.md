@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/frontend/**/*.{vue,ts}"
+  - "src/services/vue-nuxt/**/*.{vue,ts}"
 ---
 
 # Nuxt Frontend Rules (auto-loaded on src/frontend/**/*.{vue,ts})

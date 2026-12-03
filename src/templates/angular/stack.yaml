@@ -53,7 +53,7 @@ routing_entries:
   - "Service / state / RxJS task → [Angular App Playbook](./playbooks/angular-app.md)"
 
 rules:
-  - {file: rules/frontend.md, globs: ["src/frontend/**/*.{ts,html,css}"]}
+  - {file: rules/frontend.md, globs: ["src/frontend/**/*.{ts,html,css}", "src/services/angular/**/*.{ts,html,css}"]}
 
 commands:
   - {name: lint-frontend,  cmd: "npx --yes eslint . && cd src/frontend && npm run lint"}

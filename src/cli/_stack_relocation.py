@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import replace
+from pathlib import Path
 
 from cli._data_types import StackCommand, StackProfile, VerifyRow
 from cli._stack_parsers import StackLoadResult
@@ -60,6 +61,7 @@ def _roots_collide(root_a: str, lang_a: str, root_b: str, lang_b: str) -> bool:
 def service_relocations(
     stacks: dict[str, StackProfile] | StackLoadResult,
     templates: tuple[str, ...] | list[str],
+    project: Path | None = None,
 ) -> dict[str, str]:
     """stack-id → src/services/<id> for selected stacks whose structure.root collides.
 
@@ -83,6 +85,12 @@ def service_relocations(
             if _roots_collide(root_a, lang_a, root_b, lang_b):
                 colliding[id_a] = None
                 colliding[id_b] = None
+    if project is not None:
+        # A stack already under src/services/<id> stays there when its sibling
+        # leaves: relocation follows the project's tree, not only the stack set.
+        for name, _root, _lang in entries:
+            if (project / "src" / "services" / name).is_dir():
+                colliding[name] = None
     return {stack_id: f"src/services/{stack_id}" for stack_id in colliding}
 
 
@@ -106,10 +114,12 @@ def relocate_profile(profile: StackProfile, new_root: str) -> StackProfile:
 
     def _swap_paths(items: tuple[str, ...]) -> tuple[str, ...]:
         return tuple(
-            new_root + item[len(declared) :]
-            if item == declared or item.startswith(declared + "/")
-            else item
-            for item in items
+            dict.fromkeys(
+                new_root + item[len(declared) :]
+                if item == declared or item.startswith(declared + "/")
+                else item
+                for item in items
+            )
         )
 
     renames = {t.name: f"{t.name}-{profile.id}" for t in profile.commands}
@@ -154,13 +164,14 @@ def relocate_profile(profile: StackProfile, new_root: str) -> StackProfile:
 def resolve_relocated_profiles(
     stacks: dict[str, StackProfile] | StackLoadResult,
     templates: tuple[str, ...] | list[str],
+    project: Path | None = None,
 ) -> list[StackProfile]:
     """Selected profiles in template order, with colliding roots relocated.
 
     The shared pre-aggregate step for both world builders (cli.main._build_world,
     cli.update._aggregate_world) — meta-repo regen (regen_rules.py) intentionally
     bypasses it, see project-anatomy.md § invariants."""
-    relocations = service_relocations(stacks, templates)
+    relocations = service_relocations(stacks, templates, project)
     profiles: list[StackProfile] = []
     for name in templates:
         if name not in stacks:

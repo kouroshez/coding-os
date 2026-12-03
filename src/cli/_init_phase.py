@@ -15,7 +15,6 @@ from pathlib import Path
 
 import click
 
-from cli._init_boundaries import _aggregate_scaffold_boundaries
 from cli._init_helpers import (
     ensure_agents_md,
     ensure_entrypoint_symlink,
@@ -323,11 +322,6 @@ def _run_scaffold_phase(
             click.echo("  Generated .github/workflows/ci.yml")
         if materialize_dockerfiles(project, world):
             click.echo("  Generated backend Dockerfile(s)")
-
-    # 9b. Aggregate scaffold-boundary.yaml from every installed stack so the
-    # consumer-side enforce-scaffold-boundary.sh hook can enforce subtree
-    # isolation at runtime. SSOT spec: docs/governance/scaffold-boundary-contract.md.
-    _aggregate_scaffold_boundaries(project, state, template)
 
     # 10. Generate AGENTS.md by composing fragments from base + stacks.
     # No template file is read; the content is assembled by render_agents_md()

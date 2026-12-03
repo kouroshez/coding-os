@@ -20,7 +20,6 @@ imports_from:
 forbids_writing_in:
   - src/frontend/
   - src/backend/
-  - src/ai-service/
 
 notes:
   - "Widgets render, state holds business logic, services own transport — keep the layers one-directional."

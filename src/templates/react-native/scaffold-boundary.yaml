@@ -22,7 +22,6 @@ imports_from:
 forbids_writing_in:
   - src/frontend/
   - src/backend/
-  - src/ai-service/
 
 notes:
   - "Hermes + Reanimated worklets impose constraints — mark `'worklet'` on UI-thread functions."

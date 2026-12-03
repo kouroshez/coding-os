@@ -76,6 +76,7 @@ _RUNTIME_GITIGNORE_BLOCK = """\
 !.coding-os/hook-shim.sh
 !.coding-os/managed-files.json
 !.coding-os/graph-duplicates-baseline.json
+!.coding-os/scaffold-boundary.yaml
 
 # Agent adapter dirs (.claude/, .codex/, .mcp.json) are committed so a clone is
 # ready; only the per-machine settings stay out. Codex reads config.toml only

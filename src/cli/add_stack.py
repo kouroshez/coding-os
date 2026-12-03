@@ -31,9 +31,8 @@ import yaml
 from cli._data_types import AggregatedWorld
 from cli._resources import overlay_adapter_dirs, overlay_template_dirs
 from cli.adapter_registry import load_adapter_registry
-from cli.aggregator import aggregate, today_iso
 from cli.renderer import render_agents_md
-from cli.stack_registry import load_base_profile, load_stack_registry
+from cli.stack_registry import load_stack_registry, service_relocations
 
 CODING_OS_ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATES_DIR = CODING_OS_ROOT / "src" / "templates"
@@ -214,11 +213,15 @@ def add_stack(
     adapters = load_adapter_registry(ADAPTERS_DIR, overlay_dirs=overlay_adapter_dirs())
     if agent not in adapters:
         raise AddStackError(f"adapter '{agent}' not in registry")
-    adapter_profile = adapters[agent]
-    base = load_base_profile(TEMPLATES_DIR / "_base")
 
     new_stack_list = [*installed_templates, stack_id]
-    stack_profiles = []
+    # Relocating means moving code that already exists, which add-stack never does.
+    if stack_id in service_relocations(stacks, new_stack_list, project):
+        raise AddStackError(
+            f"'{stack_id}' shares its root with an installed stack, and add-stack never "
+            "moves existing code. Compose both at `cos init -t <a> -t <b>`, which places "
+            "each under src/services/<id>."
+        )
     for s in new_stack_list:
         if s not in stacks:
             click.echo(
@@ -226,15 +229,9 @@ def add_stack(
                 f"src/templates/*/stack.yaml — skipping",
                 err=True,
             )
-            continue
-        stack_profiles.append(stacks[s])
-    world: AggregatedWorld = aggregate(
-        base,
-        stack_profiles,
-        adapter_profile,
-        project.name,
-        today=today_iso(),
-    )
+    from cli.update import _aggregate_world
+
+    world: AggregatedWorld = _aggregate_world(agent, tuple(new_stack_list), project)
 
     # In JSON mode, silence the chatty scaffold output so the final
     # stdout is pure parseable JSON.
@@ -307,7 +304,8 @@ def add_stack(
     _save_project_config(project, config)
     from cli._init_materialize import materialize_commands
 
-    materialize_commands(project, project / STATE_DIR, world)
+    with _silencer:
+        materialize_commands(project, project / STATE_DIR, world)
     from cli._skill_selection import reconcile_core_skills_in_link_form
 
     reconcile_core_skills_in_link_form(project)

@@ -55,11 +55,16 @@ def ensure_entrypoint_symlink(project: Path, entrypoint_file: str | None) -> boo
 
 
 def materialize_commands(project: Path, state: Path, world: AggregatedWorld) -> bool:
-    """Store the stacks' named commands in .coding-os.yaml for `cos run`; retire legacy make files."""
+    """Store the stacks' named commands for `cos run` and their merged scaffold boundary.
+
+    Every command that changes the stack set (init, add-stack, remove-stack,
+    update) calls this, so both stay in step with the installed stacks.
+    """
+    from cli._init_boundaries import _aggregate_scaffold_boundaries
     from cli._init_world import _load_config
 
     commands = {command.name: command.cmd for command in world.commands}
-    changed = False
+    changed = _aggregate_scaffold_boundaries(project, state, list(world.stack_ids))
     if (_load_config(project).get("commands") or {}) != commands:
         _write_config_block(project, "commands", commands)
         changed = True

@@ -23,7 +23,7 @@ from cli._init_registries import (
     _get_stack_registry,
 )
 from cli._init_scaffold import _link_stack_skills, _run_adapter_install
-from cli.aggregator import aggregate, today_iso
+from cli.aggregator import VERIFY_JOIN, aggregate, today_iso
 from cli.stack_registry import resolve_relocated_profiles
 
 
@@ -56,7 +56,7 @@ def _build_world(
     # Colliding structure.roots are relocated to src/services/<id> BEFORE
     # aggregation so every derived artifact is service-scoped
     # (project-anatomy.md § Glob/verify propagation).
-    stack_profiles = resolve_relocated_profiles(stack_registry, templates)
+    stack_profiles = resolve_relocated_profiles(stack_registry, templates, project)
 
     return aggregate(
         base,
@@ -327,7 +327,10 @@ def _derive_verify_from_world(world: AggregatedWorld) -> dict[str, str]:
         if key.endswith("_GLOB") or key.endswith("_SUITES"):
             continue
         domain = key.removeprefix("VERIFY_").lower()
-        cleaned = value.strip().strip("`").strip()
+        # Two stacks in one category arrive joined for the matrix cell; the
+        # stored command runs all of them.
+        commands = [part.strip().strip("`").strip() for part in value.split(VERIFY_JOIN)]
+        cleaned = " && ".join(command for command in commands if command)
         if not cleaned or cleaned == "(none)":
             continue
         result[domain] = cleaned

@@ -15,7 +15,7 @@ primary_skill: go-fiber
 skills: [go-fiber]
 
 # These substitution keys are joined across stacks by the aggregator via
-# _derive_substitutions (joined on " | "). VERIFY_BACKEND_* override the
+# _derive_substitutions (joined on "<br>"). VERIFY_BACKEND_* override the
 # "(none)" defaults from base.yaml.
 substitutions:
   DOMAIN_ROUTES: "Backend→`docs/playbooks/fiber-service.md`"
@@ -39,7 +39,7 @@ routing_entries:
   - "Backend / API task → [Fiber Service Playbook](./docs/playbooks/fiber-service.md)"
 
 rules:
-  - {file: rules/backend.md, globs: ["src/backend/**/*.go"]}
+  - {file: rules/backend.md, globs: ["src/backend/**/*.go", "src/services/go-fiber/**/*.go"]}
 
 commands:
   - {name: lint-backend, cmd: "cd src/backend && go vet ./..."}
@@ -54,6 +54,6 @@ dimensions:
   - {name: "Request validation / DTO", read_files: ["docs/engineering/fiber-rules.md", "docs/api-contracts/error-format.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.go"], primary: go-fiber, secondary: [clean-code, backend-fundamentals, api-design, hexagonal-architecture, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.go", "src/services/go-fiber/**/*.go"], primary: go-fiber, secondary: [clean-code, backend-fundamentals, api-design, hexagonal-architecture, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/db/**/*.go", "src/backend/**/migrations/**/*.go", "src/backend/**/repository/**/*.go"], primary: go-fiber, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/auth*.go", "src/backend/**/middleware/auth*.go"], primary: go-fiber, secondary: [auth-patterns, security-web, clean-code]}

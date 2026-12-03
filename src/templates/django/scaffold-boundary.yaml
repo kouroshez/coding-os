@@ -18,7 +18,6 @@ imports_from:
 forbids_writing_in:
   - src/frontend/
   - src/mobile/
-  - src/ai-service/
 
 notes:
   - "Apps under src/backend/<app>/ — services own writes, selectors own reads."

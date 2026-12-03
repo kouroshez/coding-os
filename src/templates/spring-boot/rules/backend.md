@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.java"
+  - "src/services/spring-boot/**/*.java"
 ---
 
 # Spring Boot Backend Rules (auto-loaded on src/backend/**/*.java)

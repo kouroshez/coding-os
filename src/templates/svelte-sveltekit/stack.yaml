@@ -49,7 +49,7 @@ routing_entries:
   - "SvelteKit route / +page task → [SvelteKit App Playbook](./playbooks/svelte-sveltekit-app.md)"
 
 rules:
-  - {file: rules/frontend.md, globs: ["src/frontend/**/*.{svelte,ts}"]}
+  - {file: rules/frontend.md, globs: ["src/frontend/**/*.{svelte,ts}", "src/services/svelte-sveltekit/**/*.{svelte,ts}"]}
 
 commands:
   - {name: lint-frontend,  cmd: "npx --yes eslint . && cd src/frontend && npm run lint"}
@@ -66,5 +66,5 @@ dimensions:
   - {name: "Accessibility",     read_files: ["docs/engineering/svelte-sveltekit-rules.md"]}
 
 skill_enforcement:
-  - {globs: ["src/frontend/**/*.{svelte,ts}"], primary: svelte, secondary: [clean-code, frontend-fundamentals, frontend-design, a11y, performance, testing-strategy]}
+  - {globs: ["src/frontend/**/*.{svelte,ts}", "src/services/svelte-sveltekit/**/*.{svelte,ts}"], primary: svelte, secondary: [clean-code, frontend-fundamentals, frontend-design, a11y, performance, testing-strategy]}
   - {globs: ["src/frontend/**/lib/stores/**/*.ts", "src/frontend/**/stores/**/*.ts"], primary: svelte, secondary: [state-management, clean-code, frontend-fundamentals]}

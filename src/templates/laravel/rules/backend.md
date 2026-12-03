@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.php"
+  - "src/services/laravel/**/*.php"
 ---
 
 # Laravel Backend Rules (auto-loaded on src/backend/**/*.php)

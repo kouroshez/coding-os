@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/frontend/**/*.{ts,html,css}"
+  - "src/services/angular/**/*.{ts,html,css}"
 ---
 
 # Angular Frontend Rules (auto-loaded on src/frontend/**)

@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.ts"
+  - "src/services/nestjs/**/*.ts"
 ---
 
 # NestJS Backend Rules (auto-loaded on src/backend/**/*.ts)

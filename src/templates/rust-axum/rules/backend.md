@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.rs"
+  - "src/services/rust-axum/**/*.rs"
 ---
 
 # Rust + Axum Backend Rules (auto-loaded on src/backend/**/*.rs)

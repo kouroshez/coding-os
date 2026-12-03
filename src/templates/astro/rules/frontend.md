@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/frontend/**/*.{ts,tsx,astro}"
+  - "src/services/astro/**/*.{ts,tsx,astro}"
 ---
 
 # Astro Frontend Rules (auto-loaded on src/frontend/**/*.{ts,tsx,astro})

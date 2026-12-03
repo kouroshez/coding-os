@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/frontend/**/*.{svelte,ts}"
+  - "src/services/svelte-sveltekit/**/*.{svelte,ts}"
 ---
 
 # SvelteKit Frontend Rules (auto-loaded on src/frontend/**/*.{svelte,ts})

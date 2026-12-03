@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.php"
+  - "src/services/wordpress/**/*.php"
 ---
 
 # WordPress Backend Rules (auto-loaded on src/backend/**/*.php)

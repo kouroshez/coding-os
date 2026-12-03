@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.py"
+  - "src/services/django/**/*.py"
 ---
 
 # Django Backend Rules (auto-loaded on src/backend/**/*.py)

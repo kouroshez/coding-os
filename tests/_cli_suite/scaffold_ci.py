@@ -237,6 +237,22 @@ class TestRegenChainRelocation:
         assert "src/services/go-fiber/" in forbids["fastapi"]
         assert "src/services/go-fiber/" not in forbids["go-fiber"]
 
+    def test_two_backends_keep_the_matrix_a_table(self, composed_project: Path) -> None:
+        agents_md = (composed_project / "AGENTS.md").read_text(encoding="utf-8")
+        matrix = agents_md[agents_md.index("## Verification Matrix") :].split("\n\n")[2]
+        rows = [line for line in matrix.splitlines() if line.startswith("|")]
+        assert rows and all(line.count("|") == 4 for line in rows), rows
+        verify = yaml.safe_load((composed_project / ".coding-os.yaml").read_text())["verify"]
+        assert "`" not in verify["backend"] and "<br>" not in verify["backend"]
+        commands = verify["backend"].split(" && ")
+        assert {"cos run lint-backend-fastapi", "cos run lint-backend-go-fiber"} <= set(commands)
+
+    def test_relocated_rule_and_pages_name_the_service_root(self, composed_project: Path) -> None:
+        rule = composed_project / ".claude" / "rules" / "fastapi-backend.md"
+        assert "src/services/fastapi/**/*.py" in rule.read_text(encoding="utf-8")
+        page = next((composed_project / "docs").rglob("fastapi-service.md")).read_text()
+        assert "src/services/fastapi" in page and "src/backend/" not in page
+
     def test_cross_service_write_blocked_by_boundary_delegate(self, composed_project: Path) -> None:
         """Acceptance: a write crossing another service's subtree is flagged
         using the parameterized boundary data (exit 2 from the delegate)."""

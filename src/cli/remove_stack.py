@@ -38,10 +38,9 @@ from cli._localize_links import user_owns
 from cli._resources import overlay_adapter_dirs, overlay_template_dirs
 from cli._skill_project import unlink_skill_dir
 from cli.adapter_registry import load_adapter_registry
-from cli.aggregator import aggregate, today_iso
 from cli.config_composer import recompose_for_removed_stack
 from cli.renderer import render_agents_md
-from cli.stack_registry import load_base_profile, load_stack_registry
+from cli.stack_registry import load_stack_registry
 
 CODING_OS_ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATES_DIR = CODING_OS_ROOT / "src" / "templates"
@@ -391,15 +390,12 @@ def remove_stack(
     adapters = load_adapter_registry(ADAPTERS_DIR, overlay_dirs=overlay_adapter_dirs())
     if agent not in adapters:
         raise RemoveStackError(f"adapter '{agent}' not in registry")
-    adapter_profile = adapters[agent]
-    base = load_base_profile(TEMPLATES_DIR / "_base")
     stacks = load_stack_registry(TEMPLATES_DIR, overlay_dirs=overlay_template_dirs())
 
     remaining_templates = tuple(s for s in installed_templates if s != stack_id)
 
     # Build the world WITHOUT the removed stack so AGENTS.md reflects the final
-    # state. Skip config-only stacks that lack a stack.yaml (mirrors add-stack).
-    stack_profiles = []
+    # state; a sibling under src/services/<id> keeps its relocated root.
     for s in remaining_templates:
         if s not in stacks:
             click.echo(
@@ -407,15 +403,9 @@ def remove_stack(
                 f"src/templates/*/stack.yaml — skipping",
                 err=True,
             )
-            continue
-        stack_profiles.append(stacks[s])
-    world: AggregatedWorld = aggregate(
-        base,
-        stack_profiles,
-        adapter_profile,
-        project.name,
-        today=today_iso(),
-    )
+    from cli.update import _aggregate_world
+
+    world: AggregatedWorld = _aggregate_world(agent, remaining_templates, project)
 
     # Back up the config before mutating it.
     config_backup = _backup_file(project, Path(CONFIG_FILE))
@@ -476,7 +466,8 @@ def remove_stack(
     _update_config_file(project, stack_id)
     from cli._init_materialize import materialize_commands
 
-    materialize_commands(project, project / STATE_DIR, world)
+    with _silencer:
+        materialize_commands(project, project / STATE_DIR, world)
     from cli._skill_selection import reconcile_core_skills_in_link_form
 
     reconcile_core_skills_in_link_form(project)

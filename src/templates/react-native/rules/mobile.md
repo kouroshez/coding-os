@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/mobile/**/*.{ts,tsx}"
+  - "src/services/react-native/**/*.{ts,tsx}"
 ---
 
 <!-- domain:REACTNATIVE | layer:policy | ssot:true | updated:2026-04-29 -->

@@ -18,8 +18,8 @@ def _aggregate_scaffold_boundaries(
     project: Path,
     state: Path,
     templates: list[str],
-) -> None:
-    """Merge per-stack `scaffold-boundary.yaml` files into the consumer."""
+) -> bool:
+    """Merge per-stack `scaffold-boundary.yaml` files into the consumer; True when it changed."""
     import yaml
 
     stacks_data: list[dict] = []
@@ -49,12 +49,13 @@ def _aggregate_scaffold_boundaries(
     if not stacks_data:
         if target.exists():
             target.unlink()
-        return
+            return True
+        return False
 
     # Multi-backend relocation (project-anatomy.md): colliding declared roots
     # move each stack's boundary to src/services/<stack-id>/ BEFORE the
     # shared-root invariant — composed backends coexist by design.
-    relocations = service_relocations(_get_stack_registry(), tuple(templates))
+    relocations = service_relocations(_get_stack_registry(), tuple(templates), project)
     if relocations:
         registry = _get_stack_registry()
         for entry in stacks_data:
@@ -98,30 +99,34 @@ def _aggregate_scaffold_boundaries(
                 )
             seen[root] = entry["stack"]
 
-    # Invariant 2: every forbid references an installed root OR `shared/`.
-    all_roots = {root.rstrip("/") for root in seen}
-    all_roots.add("shared")
-    for entry in stacks_data:
-        for forbidden in entry["forbids_writing_in"]:
-            stripped = forbidden.rstrip("/")
-            if stripped not in all_roots:
-                # Soft: mention but do not fail — a stack may legitimately
-                # forbid a subtree no installed stack owns yet.
-                click.echo(
-                    f"  WARN: stack '{entry['stack']}' forbids writes in "
-                    f"'{forbidden}', but no installed stack owns that root.",
-                    err=True,
-                )
+    # Invariant 2: every forbid names a root some stack can own, or `shared/`.
+    # Forbidding another category's root (src/frontend) before that stack is
+    # installed is by design; a root no stack declares is an authoring error.
+    known_roots = {root.rstrip("/") for root in seen} | {"shared"}
+    known_roots |= {
+        (profile.structure or {}).get("root", "").rstrip("/")
+        for profile in _get_stack_registry().values()
+    }
+    unowned = [
+        f"  WARN: stack '{entry['stack']}' forbids writes in '{forbidden}', "
+        "a root no stack declares."
+        for entry in stacks_data
+        for forbidden in entry["forbids_writing_in"]
+        if forbidden.rstrip("/") not in known_roots
+    ]
 
     aggregated = {
         "version": 1,
         "generated_by": "src/cli/_aggregate_scaffold_boundaries",
         "stacks": stacks_data,
     }
-    target.write_text(
-        yaml.safe_dump(aggregated, sort_keys=False, default_flow_style=False),
-        encoding="utf-8",
-    )
+    content = yaml.safe_dump(aggregated, sort_keys=False, default_flow_style=False)
+    if target.exists() and target.read_text(encoding="utf-8") == content:
+        return False
+    target.write_text(content, encoding="utf-8")
+    for warning in unowned:
+        click.echo(warning, err=True)
     click.echo(
         f"  Aggregated scaffold-boundary for {len(stacks_data)} stack(s) → {target.relative_to(project)}"
     )
+    return True

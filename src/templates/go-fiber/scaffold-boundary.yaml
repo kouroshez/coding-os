@@ -18,7 +18,6 @@ imports_from:
 forbids_writing_in:
   - src/frontend/
   - src/mobile/
-  - src/ai-service/
 
 notes:
   - "Go module root is src/backend/ (go.mod lives there). Hexagonal: cmd → internal handler → service → repo."

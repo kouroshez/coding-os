@@ -23,7 +23,6 @@ imports_from:
 forbids_writing_in:
   - src/backend/
   - src/mobile/
-  - src/ai-service/
 
 notes:
   - "Server Component first; client-only files end with `.client.tsx`."

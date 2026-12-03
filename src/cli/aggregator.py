@@ -190,7 +190,8 @@ def _derive_substitutions(
     # Verify-matrix keys render ONE row per category in AGENTS.md
     # (verification-matrix.md.tmpl). Plain merge is last-wins, which silently
     # drops a suite when two relocated same-category stacks coexist
-    # (project-anatomy.md § Glob/verify propagation) — join with dedupe instead.
+    # (project-anatomy.md § Glob/verify propagation) — join with dedupe instead,
+    # on <br>: a pipe would split the markdown table cell.
     for field_name in (
         "VERIFY_BACKEND_GLOB",
         "VERIFY_BACKEND_SUITES",
@@ -208,11 +209,14 @@ def _derive_substitutions(
             )
         )
         if parts:
-            derived[field_name] = " | ".join(parts)
+            derived[field_name] = VERIFY_JOIN.join(parts)
 
     derived["INSTALLED_SKILLS"] = ", ".join(f"`{s}`" for s in all_skills)
 
     return derived
+
+
+VERIFY_JOIN = "<br>"
 
 
 def _dedupe_verify(rows: list[VerifyRow]) -> tuple[VerifyRow, ...]:

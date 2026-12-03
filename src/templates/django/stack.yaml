@@ -15,7 +15,7 @@ primary_skill: python-django
 skills: [python-django]
 
 # These substitution keys are joined across stacks by the aggregator
-# via _derive_substitutions (joined on " | "). VERIFY_BACKEND_* override
+# via _derive_substitutions (joined on "<br>"). VERIFY_BACKEND_* override
 # the "(none)" defaults from base.yaml.
 substitutions:
   DOMAIN_ROUTES: "Backend→`docs/playbooks/backend-api.md`"
@@ -53,7 +53,7 @@ routing_entries:
   - "Research / package / standards check → [Research Playbook](./playbooks/research-validation.md)"
 
 rules:
-  - {file: rules/backend.md, globs: ["src/backend/**/*.py"]}
+  - {file: rules/backend.md, globs: ["src/backend/**/*.py", "src/services/django/**/*.py"]}
 
 verify:
   - {glob: "src/backend/**/*.py", suites: "lint-backend + test-backend", cmd: "cd src/backend && ruff check . && pytest -q"}
@@ -64,7 +64,7 @@ dimensions:
   - {name: "Auth / permissions",    read_files: ["docs/playbooks/security-review.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.py"], primary: python-django, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.py", "src/services/django/**/*.py"], primary: python-django, secondary: [clean-code, backend-fundamentals, api-design, auth-patterns, security-web, testing-strategy, observability]}
   - {globs: ["src/backend/**/models.py", "src/backend/**/migrations/*.py"], primary: python-django, secondary: [clean-code, db-design, backend-fundamentals]}
   - {globs: ["src/backend/**/auth*.py", "src/backend/**/permissions.py"], primary: python-django, secondary: [auth-patterns, security-web, clean-code]}
 

@@ -41,7 +41,7 @@ routing_entries:
   - "WordPress theme / hook task → [WordPress Playbook](./playbooks/wordpress-service.md)"
 
 rules:
-  - {file: rules/backend.md, globs: ["src/backend/**/*.php"]}
+  - {file: rules/backend.md, globs: ["src/backend/**/*.php", "src/services/wordpress/**/*.php"]}
 
 commands:
   - {name: lint-backend, cmd: "cd src/backend && composer lint"}
@@ -56,5 +56,5 @@ dimensions:
   - {name: "REST route / security", read_files: ["docs/engineering/wordpress-rules.md", "docs/api-contracts/error-format.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.php"], primary: wordpress, secondary: [php, clean-code, security-web]}
+  - {globs: ["src/backend/**/*.php", "src/services/wordpress/**/*.php"], primary: wordpress, secondary: [php, clean-code, security-web]}
   - {globs: ["src/backend/plugin/**/*.php"], primary: wordpress, secondary: [php, clean-code, security-web, api-design]}

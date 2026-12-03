@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.go"
+  - "src/services/go-fiber/**/*.go"
 ---
 
 # Fiber Backend Rules (auto-loaded on src/backend/**/*.go)

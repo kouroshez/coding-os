@@ -2,6 +2,8 @@
 paths:
   - "src/frontend/**/*.{ts,tsx,css}"
   - "src/frontend/**/*.js"
+  - "src/services/nextjs/**/*.{ts,tsx,css}"
+  - "src/services/nextjs/**/*.js"
 ---
 
 # Next.js Frontend Rules (auto-loaded on src/frontend/**)

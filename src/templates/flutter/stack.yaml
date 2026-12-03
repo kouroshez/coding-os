@@ -47,7 +47,7 @@ routing_entries:
   - "State / provider work → [Flutter App Playbook](./playbooks/flutter-app.md)"
 
 rules:
-  - {file: rules/mobile.md, globs: ["src/mobile/**/*.dart"]}
+  - {file: rules/mobile.md, globs: ["src/mobile/**/*.dart", "src/services/flutter/**/*.dart"]}
 
 commands:
   - {name: lint-mobile,  cmd: "cd src/mobile && dart analyze"}
@@ -65,6 +65,6 @@ dimensions:
   - {name: "Accessibility",      read_files: ["docs/engineering/flutter-rules.md"]}
 
 skill_enforcement:
-  - {globs: ["src/mobile/**/*.dart"], primary: flutter, secondary: [clean-code, frontend-fundamentals, mobile-fundamentals, a11y]}
+  - {globs: ["src/mobile/**/*.dart", "src/services/flutter/**/*.dart"], primary: flutter, secondary: [clean-code, frontend-fundamentals, mobile-fundamentals, a11y]}
   - {globs: ["src/mobile/**/screens/**/*.dart", "src/mobile/**/widgets/**/*.dart"], primary: flutter, secondary: [clean-code, state-management, performance]}
   - {globs: ["src/mobile/**/state/**/*.dart"], primary: flutter, secondary: [state-management, clean-code]}

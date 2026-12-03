@@ -36,7 +36,7 @@ routing_entries:
   - "Backend / API task → [Go Service Playbook](./docs/playbooks/go-service.md)"
 
 rules:
-  - {file: rules/backend.md, globs: ["src/backend/**/*.go"]}
+  - {file: rules/backend.md, globs: ["src/backend/**/*.go", "src/services/go/**/*.go"]}
 
 commands:
   - {name: lint-go, cmd: "cd src/backend && go vet ./..."}
@@ -50,5 +50,5 @@ dimensions:
   - {name: "Concurrency", read_files: ["docs/engineering/go-rules.md"]}
 
 skill_enforcement:
-  - {globs: ["src/backend/**/*.go"], primary: go-patterns, secondary: [clean-code, backend-fundamentals, api-design, hexagonal-architecture, testing-strategy, observability]}
+  - {globs: ["src/backend/**/*.go", "src/services/go/**/*.go"], primary: go-patterns, secondary: [clean-code, backend-fundamentals, api-design, hexagonal-architecture, testing-strategy, observability]}
   - {globs: ["src/backend/**/db/**/*.go", "src/backend/**/repository/**/*.go"], primary: go-patterns, secondary: [clean-code, db-design, backend-fundamentals]}

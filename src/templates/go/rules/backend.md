@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.go"
+  - "src/services/go/**/*.go"
 ---
 
 # Go Backend Rules (auto-loaded on src/backend/**/*.go)

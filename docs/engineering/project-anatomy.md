@@ -62,6 +62,20 @@ in `structure.tree`) is preserved beneath the new root. It applies in two
 places: scaffold copy + boundary aggregation (TASK-351), and profile
 aggregation for every derived artifact (TASK-355, next section).
 
+**As the project grows.** A stack already placed under `src/services/<id>/`
+stays there: relocation follows the project's tree as well as the stack set,
+so removing one of two backends leaves the other's commands, rules and
+boundary at `src/services/<id>/`, where its code is. `cos add-stack` never
+moves existing code, so it refuses a stack whose root collides with an
+installed one; two backends are composed at `cos init -t <a> -t <b>`.
+`cos init`, `cos add-stack`, `cos remove-stack` and `cos update` all rebuild
+`.coding-os/scaffold-boundary.yaml` from the installed stacks, and the file is
+committed, so a clone enforces the same boundary. Each stack rule's `paths:`
+also names `src/services/<id>/`, so a relocated stack's rule still loads, and
+a relocated stack's doc pages name its relocated root. With two stacks in one
+category, the Verification Matrix cell lists one entry per stack separated by
+`<br>`, and `.coding-os.yaml::verify` joins their commands with `&&`.
+
 ## Glob/verify propagation for relocated services (regen chain)
 
 `cli.stack_registry.relocate_profile(profile, new_root)` is the single

@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.cs"
+  - "src/services/aspnet-core/**/*.cs"
 ---
 
 # ASP.NET Core Backend Rules (auto-loaded on src/backend/**/*.cs)

@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.py"
+  - "src/services/fastapi/**/*.py"
 ---
 
 # FastAPI Backend Rules (auto-loaded on src/backend/**/*.py)

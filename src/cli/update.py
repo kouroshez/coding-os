@@ -203,12 +203,7 @@ def _release_notice(installed: str) -> str | None:
 
 
 def _aggregate_world(agent: str, templates: tuple[str, ...], project: Path):
-    """Build an AggregatedWorld for the given agent + stacks.
-
-    Mirrors cli.main._build_world but re-implemented here to avoid importing
-    from cli.main (which would create a circular import — main imports
-    from update).
-    """
+    """The aggregated world for agent + stacks; shared by update, add-stack and remove-stack."""
     base = load_base_profile(TEMPLATES_DIR / "_base")
     stack_registry = load_stack_registry(TEMPLATES_DIR, overlay_dirs=overlay_template_dirs())
     adapter_registry = load_adapter_registry(ADAPTERS_DIR, overlay_dirs=overlay_adapter_dirs())
@@ -216,7 +211,7 @@ def _aggregate_world(agent: str, templates: tuple[str, ...], project: Path):
         raise click.ClickException(f"adapter '{agent}' not found in {ADAPTERS_DIR}")
     # Same relocation step as cli.main._build_world — `cos update` must not
     # regress a relocated project back to colliding src/backend globs.
-    stacks = resolve_relocated_profiles(stack_registry, templates)
+    stacks = resolve_relocated_profiles(stack_registry, templates, project)
     return aggregate(base, stacks, adapter_registry[agent], project.name, today=today_iso())
 
 

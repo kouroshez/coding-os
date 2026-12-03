@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/backend/**/*.rb"
+  - "src/services/rails/**/*.rb"
 ---
 
 # Rails Backend Rules (auto-loaded for src/backend/**/*.rb)

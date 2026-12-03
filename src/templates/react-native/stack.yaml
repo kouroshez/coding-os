@@ -17,7 +17,7 @@ primary_skill: react-native-mobile
 skills: [react-native-mobile, react-native-patterns]
 
 # These substitution keys are joined across stacks by the aggregator via
-# _derive_substitutions (joined on " | "). VERIFY_MOBILE_* override the
+# _derive_substitutions (joined on "<br>"). VERIFY_MOBILE_* override the
 # "(none)" defaults from base.yaml.
 substitutions:
   DOMAIN_ROUTES: "Mobile→`docs/playbooks/mobile-app.md`"
@@ -48,7 +48,7 @@ routing_entries:
   - "Offline / sync feature → [Mobile App Playbook](./playbooks/mobile-app.md)"
 
 rules:
-  - {file: rules/mobile.md, globs: ["src/mobile/**/*.{ts,tsx}"]}
+  - {file: rules/mobile.md, globs: ["src/mobile/**/*.{ts,tsx}", "src/services/react-native/**/*.{ts,tsx}"]}
 
 dimensions:
   - {name: "RN screen",         read_files: ["docs/playbooks/mobile-app.md", "docs/engineering/mobile-rules.md"]}
@@ -58,7 +58,7 @@ dimensions:
   - {name: "Accessibility",     read_files: ["docs/engineering/accessibility-mobile.md"]}
 
 skill_enforcement:
-  - {globs: ["src/mobile/**/*.{ts,tsx}"], primary: react-native-mobile, secondary: [clean-code, frontend-fundamentals, mobile-fundamentals, a11y]}
+  - {globs: ["src/mobile/**/*.{ts,tsx}", "src/services/react-native/**/*.{ts,tsx}"], primary: react-native-mobile, secondary: [clean-code, frontend-fundamentals, mobile-fundamentals, a11y]}
   - {globs: ["src/mobile/**/components/**/*.{ts,tsx}", "src/mobile/**/screens/**/*.{ts,tsx}"], primary: react-native-patterns, secondary: [clean-code, react-native-mobile, state-management, performance]}
 
 commands:

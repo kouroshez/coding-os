@@ -32,6 +32,55 @@ class TestProjectAnatomy:
         # Single owner → untouched.
         assert main_module._service_relocations(("go-plain", "nextjs")) == {}
 
+    def test_a_stack_already_under_services_stays_relocated(self, tmp_path: Path) -> None:
+        from cli._init_registries import _get_stack_registry
+        from cli.stack_registry import service_relocations
+
+        (tmp_path / "src" / "services" / "fastapi").mkdir(parents=True)
+        registry = _get_stack_registry()
+        assert service_relocations(registry, ("fastapi",)) == {}
+        assert service_relocations(registry, ("fastapi",), tmp_path) == {
+            "fastapi": "src/services/fastapi"
+        }
+
+    def test_the_boundary_follows_the_installed_stacks(
+        self, runner: CliRunner, tmp_path: Path
+    ) -> None:
+        import yaml
+
+        project = tmp_path / "grow"
+        project.mkdir()
+        init = ["init", "-a", "claude", "-d", str(project), "-t", "fastapi"]
+        assert runner.invoke(cli, [*init, "--no-index", "--no-register"]).exit_code == 0
+        boundary = project / ".coding-os" / "scaffold-boundary.yaml"
+
+        def stacks() -> list[str]:
+            return [e["stack"] for e in yaml.safe_load(boundary.read_text())["stacks"]]
+
+        assert runner.invoke(cli, ["add-stack", "nextjs", "-d", str(project)]).exit_code == 0
+        assert stacks() == ["fastapi", "nextjs"]
+        assert runner.invoke(cli, ["remove-stack", "nextjs", "-d", str(project)]).exit_code == 0
+        assert stacks() == ["fastapi"]
+        refused = runner.invoke(cli, ["add-stack", "go-fiber", "-d", str(project)])
+        assert refused.exit_code != 0 and "cos init -t" in refused.output
+        assert not (project / "src" / "backend" / "go.mod").exists()
+
+    def test_removing_one_backend_leaves_the_other_relocated(
+        self, runner: CliRunner, tmp_path: Path
+    ) -> None:
+        import yaml
+
+        project = tmp_path / "shrink"
+        project.mkdir()
+        init = ["init", "-a", "claude", "-d", str(project), "-t", "fastapi", "-t", "go-fiber"]
+        assert runner.invoke(cli, [*init, "--no-index", "--no-register"]).exit_code == 0
+        result = runner.invoke(cli, ["remove-stack", "go-fiber", "-d", str(project)])
+        assert result.exit_code == 0, result.output
+        config = yaml.safe_load((project / ".coding-os.yaml").read_text())
+        assert all("src/services/fastapi" in cmd for cmd in config["commands"].values())
+        boundary = yaml.safe_load((project / ".coding-os" / "scaffold-boundary.yaml").read_text())
+        assert boundary["stacks"][0]["roots"] == ["src/services/fastapi/"]
+
     def test_nested_roots_compute_service_relocations(self) -> None:
         # typescript-plain root `src` CONTAINS nextjs root `src/frontend`, both
         # typescript — a nested same-language collision exact-root grouping

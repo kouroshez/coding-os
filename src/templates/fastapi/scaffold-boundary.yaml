@@ -18,7 +18,6 @@ imports_from:
 forbids_writing_in:
   - src/frontend/
   - src/mobile/
-  - src/ai-service/
 
 notes:
   - "Routers thin; services own logic; repositories own DB access."
