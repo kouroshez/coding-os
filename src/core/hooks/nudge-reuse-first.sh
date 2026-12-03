@@ -52,7 +52,7 @@ fi
 mkdir -p "$(dirname "$_DEBOUNCE_FILE")" 2>/dev/null || true
 echo "$_NOW" > "$_DEBOUNCE_FILE" 2>/dev/null || true
 
-PY_DELEGATE="$(dirname "$0")/_nudge_reuse_first.py"
+PY_DELEGATE="$(dirname "$(_cos_helpers_dir 2>/dev/null || printf '%s/_helpers' "$(dirname "$0")")")/_nudge_reuse_first.py"
 if [[ ! -f "$PY_DELEGATE" ]]; then
   exit 0
 fi

@@ -117,7 +117,7 @@ The consumer project's hook reads `.coding-os/scaffold-boundary.yaml` at runtime
 
 ## Hook integration
 
-`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, else the Python the `cos` install uses. The project is `$COS_PROJECT_ROOT`, else the folder holding `$COS_STATE_DIR`, never the shell's working directory. A path is checked both as written and as resolved, so a symlink leads into a forbidden folder from neither side; a path inside a pr-mode worktree of the project is checked against that worktree; on a case-insensitive volume letter case is ignored:
+`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, else the Python the `cos` install uses. The project is `$COS_PROJECT_ROOT`, else the folder holding `$COS_STATE_DIR`, never the shell's working directory, which only anchors a relative path an agent sends. A path is checked both as written and as resolved, so a symlink leads into a forbidden folder from neither side; a path inside a pr-mode worktree of the project is checked against that worktree; on a case-insensitive volume letter case is ignored:
 
 ```
 on Write/Edit of <path>:

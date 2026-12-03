@@ -89,6 +89,7 @@ def _run_hook(
     *,
     cwd: Path | None = None,
     python: Path | None = None,
+    hook: Path = HOOKS / "enforce-scaffold-boundary.sh",
 ) -> subprocess.CompletedProcess[str]:
     payload = {"tool_name": "Write", "tool_input": {"file_path": file_path}}
     env = {
@@ -102,7 +103,7 @@ def _run_hook(
     if python is not None:
         env["COS_PYTHON"] = str(python)
     return subprocess.run(
-        ["bash", str(HOOKS / "enforce-scaffold-boundary.sh")],
+        ["bash", str(hook)],
         input=json.dumps(payload),
         capture_output=True,
         text=True,
@@ -184,6 +185,29 @@ def test_a_shell_inside_a_service_checks_against_the_project(
     for rel_path in ("src/services/fastapi/rogue.go", "src/mobile/x.go"):
         result = _run_hook(project, f"{project}/{rel_path}", bare_python3, cwd=service)
         assert result.returncode == 2, rel_path + result.stdout + result.stderr
+
+
+def test_a_relative_path_is_relative_to_the_agents_folder(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "fastapi", "go-fiber").parent.parent
+    service = project / "src" / "services" / "fastapi"
+    service.mkdir(parents=True)
+    result = _run_hook(project, "rogue.go", bare_python3, cwd=service)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_a_project_that_links_the_hook_still_runs_its_check(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    linked = tmp_path / "agent-hooks"
+    linked.mkdir()
+    for name in ("enforce-scaffold-boundary.sh", "cos-env.sh"):
+        (linked / name).symlink_to(HOOKS / name)
+    hook = linked / "enforce-scaffold-boundary.sh"
+    result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3, hook=hook)
+    assert result.returncode == 2, result.stdout + result.stderr
 
 
 def test_a_forbidden_folder_linked_elsewhere_is_still_checked(

@@ -21,7 +21,7 @@ cos_log_hook wal-guard enter || true
 # warns at, so the guard fires before the operator-visible warning does.
 WAL_GUARD_THRESHOLD_BYTES=${WAL_GUARD_THRESHOLD_BYTES:-41943040}
 
-python3 "$(dirname "$0")/_helpers/wal_guard.py" \
+python3 "$(_cos_helpers_dir 2>/dev/null || printf '%s/_helpers' "$(dirname "$0")")/wal_guard.py" \
   "$COS_DB_PATH" "$WAL_GUARD_THRESHOLD_BYTES" 2>/dev/null || true
 
 cos_log_hook wal-guard ok || true

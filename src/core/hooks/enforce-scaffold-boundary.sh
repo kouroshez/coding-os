@@ -31,6 +31,8 @@ FILE_PATH=$(printf '%s' "$INPUT" | cos_json_field tool_input.file_path)
 if [[ -z "$FILE_PATH" ]]; then
   exit 0
 fi
+# An agent's relative path (Codex apply_patch) is relative to its own cwd.
+[[ "$FILE_PATH" == /* ]] || FILE_PATH="$PWD/$FILE_PATH"
 
 # The project that owns the state dir, never $PWD: a `cd src/backend` would
 # otherwise relativise every path against the wrong root.
@@ -50,8 +52,10 @@ esac
 
 cos_log_hook enforce-scaffold-boundary fire "file=${REL_PATH}"
 
-PY_DELEGATE="$(dirname "$0")/_enforce_scaffold_boundary.py"
+# The real hooks folder: a project links this script, not its delegate.
+PY_DELEGATE="$(dirname "$(_cos_helpers_dir 2>/dev/null || printf '%s/_helpers' "$(dirname "$0")")")/_enforce_scaffold_boundary.py"
 if [[ ! -f "$PY_DELEGATE" ]]; then
+  cos_log_hook enforce-scaffold-boundary warn "file=${REL_PATH} reason=no_delegate"
   exit 0
 fi
 
