@@ -409,7 +409,9 @@ def update(
                 # Keep `cos run` in step with the installed stacks and retire the
                 # make files older versions wrote; user-added Makefile lines stay.
                 if materialize_commands(project, project / STATE_DIR, world):
-                    click.echo("  Refreshed stack commands and scaffold boundary")
+                    click.echo(
+                        "  Refreshed what follows the installed stacks (commands, boundary, docs, verify)"
+                    )
                     overall_changes = True
                 # Same delegation for the CI workflow — gated behind the cicd
                 # module so a lean profile never grows a .github/ surface.

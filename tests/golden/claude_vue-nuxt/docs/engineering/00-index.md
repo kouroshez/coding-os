@@ -6,4 +6,12 @@ Read when: looking for an engineering rule/reference, or before authoring one wi
 
 > Nav: [docs/](../)
 
-Stack-specific engineering docs land here when a stack template is installed. This directory is scaffolded so create-time routing lands somewhere real.
+Stack-specific engineering docs land here when a stack template is installed. The list below is rebuilt from each page's frontmatter.
+
+<!-- BEGIN auto-index -->
+
+### Rules (1)
+
+- [Nuxt Engineering Rules](nuxt-rules.md) — `ssot:true` · updated 2026-01-01
+
+<!-- END auto-index -->

@@ -34,6 +34,7 @@ import click
 import yaml
 
 from cli._data_types import AggregatedWorld
+from cli._lang_config import remove_unused_lang_config
 from cli._localize_links import user_owns
 from cli._resources import overlay_adapter_dirs, overlay_template_dirs
 from cli._skill_project import unlink_skill_dir
@@ -243,13 +244,10 @@ def _remove_stack_docs(
     remaining_templates: tuple[str, ...],
     stacks: dict,
 ) -> tuple[str, ...]:
-    """Backup + delete docs the stack scaffolded under docs/ (DOC-5).
+    """Back up and delete the docs the stack's scaffold/docs/ shipped.
 
-    Manifest-driven: the stack's own scaffold/docs/ tree is the source of truth
-    for what add-stack shipped. A doc whose relative path is also shipped by
-    _base or a remaining stack is preserved (ref-counted). Each removed doc is
-    backed up first, so user edits survive in .coding-os/backups/. Skips the
-    meta-repo source tree (parity with the AGENTS.md clobber guard, F15).
+    A doc that _base or a remaining stack also ships stays; each removed doc is
+    backed up to .coding-os/backups/ first. The meta-repo source tree is skipped.
     """
     from cli._init_helpers import is_coding_os_source_tree
 
@@ -285,6 +283,10 @@ def _remove_stack_docs(
             _backup_file(project, rel)
             dest.unlink()
             removed.append(str(rel))
+            for parent in dest.parents:  # a doc folder the stack alone filled goes too
+                if parent == project / "docs" or any(parent.iterdir()):
+                    break
+                parent.rmdir()
     return tuple(removed)
 
 
@@ -429,7 +431,12 @@ def remove_stack(
         )
         unlinked_skills = _unlink_stack_skills(agent, stack_id, remaining_templates, project)
         rules_removed = _remove_stack_rules(agent, stack_id, project)
-        docs_removed = _remove_stack_docs(stack_id, project, remaining_templates, stacks)
+        docs_removed = (
+            *_remove_stack_docs(stack_id, project, remaining_templates, stacks),
+            *remove_unused_lang_config(
+                project, stack_id, remaining_templates, stacks, _backup_file
+            ),
+        )
 
     # Diff-safe AGENTS.md regeneration.
     from cli._init_helpers import is_coding_os_source_tree

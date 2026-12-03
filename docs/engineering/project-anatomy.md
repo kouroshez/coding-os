@@ -76,6 +76,16 @@ a relocated stack's doc pages name its relocated root. With two stacks in one
 category, the Verification Matrix cell lists one entry per stack separated by
 `<br>`, and `.coding-os.yaml::verify` joins their commands with `&&`.
 
+The same four commands rebuild the docs and config that follow the stack set:
+the Quick Routing block of `docs/00-index.md` and the stack REF codes of
+`docs/_meta/foundation-map.md` (each between `<!-- BEGIN stack-… -->` and
+`<!-- END stack-… -->`), every section index that carries an
+`<!-- BEGIN auto-index -->` fence (rebuilt from its pages' frontmatter, as
+`regen_doc_index.py` does), and `.coding-os.yaml::verify`. Text outside the
+fences is the project's own. `cos remove-stack` also deletes the doc folders it
+leaves empty, and the language config files (`_base/lang/<language>/`) that no
+remaining stack uses, unless the project edited them.
+
 ## Glob/verify propagation for relocated services (regen chain)
 
 `cli.stack_registry.relocate_profile(profile, new_root)` is the single

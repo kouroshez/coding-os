@@ -14,14 +14,16 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-# This script lives at src/scripts/; the package lives at src/core/thinking_os.
-# Resolve it explicitly so `tools.docs` imports under bare python3 (no PYTHONPATH).
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-_THINKING_OS = _REPO_ROOT / "src" / "core" / "thinking_os"
-sys.path.insert(0, str(_THINKING_OS))
-sys.path.insert(0, str(_THINKING_OS.parent))
-
-from tools.docs import list_doc_headers
+try:
+    # Imported by the cos CLI, where the `core` package is installed.
+    from core.thinking_os.tools.docs import list_doc_headers
+except ImportError:
+    # Run as a bare script: the package sits beside this file's parent (src/
+    # in a checkout, site-packages in a wheel).
+    _THINKING_OS = Path(__file__).resolve().parent.parent / "core" / "thinking_os"
+    sys.path.insert(0, str(_THINKING_OS))
+    sys.path.insert(0, str(_THINKING_OS.parent))
+    from tools.docs import list_doc_headers
 
 BEGIN_MARKER = "<!-- BEGIN auto-index -->"
 END_MARKER = "<!-- END auto-index -->"

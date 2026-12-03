@@ -48,8 +48,10 @@ Read next: The target doc referenced by the shortcode you need.
 
 - `REF:INSIGHTS-INDEX` → `../insights/00-index.md`
 
-<!-- Stack-specific REF codes are appended by template overlays.
-     Add new REF codes as the project grows. Keep this list compact —
+<!-- The fenced block below is rebuilt from the installed stacks on every
+     add-stack, remove-stack and update. Add your own REF codes above it. Keep this list compact —
      direct relative links are still allowed for one-off references. -->
+<!-- BEGIN stack-ref-codes -->
 - `REF:PLAYBOOK-EXPRESS` → `./playbooks/express-service.md`
 - `REF:EXPRESS-RULES` → `./engineering/express-rules.md`
+<!-- END stack-ref-codes -->

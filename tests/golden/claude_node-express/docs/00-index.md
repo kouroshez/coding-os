@@ -30,7 +30,6 @@ Read next: The relevant playbook or domain doc below.
 ## Product and Content
 
 - [PRD Index](./prd/00-index.md)
-<!-- Add when nextjs/web template installed: - [Content Specs Index](./pages-content-spec/00-index.md) -->
 
 ## API Contracts
 
@@ -43,10 +42,11 @@ Read next: The relevant playbook or domain doc below.
 - [ADR Index](./architecture/adr/00-index.md)
 - [Ops Index](./ops/00-index.md)
 - [Insights](./insights/00-index.md)
-<!-- Add when stack-specific design system installed: - [Design Index](./design/00-index.md) -->
 
 ## Quick Routing
 
-<!-- Routing entries are stack-specific. The CLI populates this section based on installed templates. -->
+<!-- The fenced block is rebuilt from the installed stacks; add your own routes above it. -->
+<!-- BEGIN stack-routing -->
 - Express route / middleware task → [Express Service Playbook](./playbooks/express-service.md)
 - Auth / validation middleware → [Express Service Playbook](./playbooks/express-service.md)
+<!-- END stack-routing -->

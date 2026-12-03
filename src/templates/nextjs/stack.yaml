@@ -29,6 +29,8 @@ substitutions:
     - UI / component task → [Frontend UI Playbook](./playbooks/frontend-ui.md)
     - Content / SEO / metadata task → [Content & SEO Playbook](./playbooks/content-seo.md)
     - Docs / workflow / AGENTS task → [Docs Governance Playbook](./playbooks/docs-governance.md)
+    - Design system → [Design Index](./design/00-index.md)
+    - Page content → [Content Specs Index](./pages-content-spec/00-index.md)
   STACK_REF_CODES: |-
     - `REF:PLAYBOOK-FRONTEND` → `./playbooks/frontend-ui.md`
     - `REF:PLAYBOOK-CONTENT` → `./playbooks/content-seo.md`
@@ -57,6 +59,8 @@ routing_entries:
   - "UI / component task → [Frontend UI Playbook](./playbooks/frontend-ui.md)"
   - "Content / SEO / metadata task → [Content & SEO Playbook](./playbooks/content-seo.md)"
   - "Docs / workflow / AGENTS task → [Docs Governance Playbook](./playbooks/docs-governance.md)"
+  - "Design system → [Design Index](./design/00-index.md)"
+  - "Page content → [Content Specs Index](./pages-content-spec/00-index.md)"
 
 rules:
   - {file: rules/frontend.md, globs: ["src/frontend/**/*.{ts,tsx,css}", "src/frontend/**/*.js", "src/services/nextjs/**/*.{ts,tsx,css}", "src/services/nextjs/**/*.js"]}

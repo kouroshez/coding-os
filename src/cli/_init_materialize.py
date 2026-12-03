@@ -1,5 +1,6 @@
-"""Write-once project artifacts rendered from the aggregated world — AGENTS.md,
-the adapter entrypoint symlink, stack commands, the CI workflow, and Dockerfiles.
+"""Project artifacts rendered from the aggregated world — AGENTS.md, the adapter
+entrypoint symlink, the CI workflow and Dockerfiles are written once;
+`materialize_commands` rebuilds what follows the stack set.
 
 Every function here follows the `ensure_*` idiom: absent → write, present →
 leave alone, so `init`, `add-adapter`, and `update` can all call them without
@@ -55,16 +56,19 @@ def ensure_entrypoint_symlink(project: Path, entrypoint_file: str | None) -> boo
 
 
 def materialize_commands(project: Path, state: Path, world: AggregatedWorld) -> bool:
-    """Store the stacks' named commands for `cos run` and their merged scaffold boundary.
+    """Store what follows the stack set: commands for `cos run`, the scaffold boundary,
+    the stack doc blocks and indexes, and the verify map.
 
     Every command that changes the stack set (init, add-stack, remove-stack,
-    update) calls this, so both stay in step with the installed stacks.
+    update) calls this, so all of them stay in step with the installed stacks.
     """
     from cli._init_boundaries import _aggregate_scaffold_boundaries
     from cli._init_world import _load_config
+    from cli._stack_docs import refresh_stack_docs
 
     commands = {command.name: command.cmd for command in world.commands}
     changed = _aggregate_scaffold_boundaries(project, state, list(world.stack_ids))
+    changed = refresh_stack_docs(project, world) or changed
     if (_load_config(project).get("commands") or {}) != commands:
         _write_config_block(project, "commands", commands)
         changed = True

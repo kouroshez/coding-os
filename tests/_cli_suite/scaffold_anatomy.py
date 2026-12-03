@@ -66,6 +66,31 @@ class TestProjectAnatomy:
         assert refused.exit_code != 0 and "cos init -t" in refused.output
         assert not (project / "src" / "backend" / "go.mod").exists()
 
+    def test_stack_docs_follow_add_and_remove(self, runner: CliRunner, tmp_path: Path) -> None:
+        import yaml
+
+        project = tmp_path / "docs-grow"
+        project.mkdir()
+        init = ["init", "-a", "claude", "-d", str(project), "-t", "fastapi"]
+        assert runner.invoke(cli, [*init, "--no-index", "--no-register"]).exit_code == 0
+        docs = project / "docs"
+
+        def verify() -> dict:
+            return yaml.safe_load((project / ".coding-os.yaml").read_text()).get("verify") or {}
+
+        assert "fastapi-rules.md" in (docs / "engineering" / "00-index.md").read_text()
+        assert runner.invoke(cli, ["add-stack", "nextjs", "-d", str(project)]).exit_code == 0
+        assert "frontend-ui.md" in (docs / "00-index.md").read_text()
+        assert "REF:PLAYBOOK-FRONTEND" in (docs / "_meta" / "foundation-map.md").read_text()
+        assert "frontend-rules.md" in (docs / "engineering" / "00-index.md").read_text()
+        assert "frontend" in verify()
+        assert runner.invoke(cli, ["remove-stack", "nextjs", "-d", str(project)]).exit_code == 0
+        assert "frontend-ui.md" not in (docs / "00-index.md").read_text()
+        assert "REF:PLAYBOOK-FRONTEND" not in (docs / "_meta" / "foundation-map.md").read_text()
+        assert "frontend-rules.md" not in (docs / "engineering" / "00-index.md").read_text()
+        assert "frontend" not in verify()
+        assert not (docs / "design").exists() and not (project / "tsconfig.json").exists()
+
     def test_removing_one_backend_leaves_the_other_relocated(
         self, runner: CliRunner, tmp_path: Path
     ) -> None:

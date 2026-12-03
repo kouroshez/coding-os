@@ -10,44 +10,18 @@ Read next: any of the entries below.
 
 <!-- BEGIN auto-index -->
 
-### Policy (10)
+### Policy (7)
 
-- [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-04-29
+- [GDPR / Privacy Compliance](gdpr-compliance.md) — `ssot:true` · updated 2026-01-01
+- [Risk Register](risk-register.md) — `ssot:true` · updated 2026-01-01
 - [Task Lifecycle Policy](task-lifecycle.md) — `ssot:true` · updated 2026-05-08
 - [Documentation System Policy](docs-system.md) — `ssot:true` · updated 2026-05-08
 - [Agent Workflow Policy](agent-workflow.md) — `ssot:true` · updated 2026-05-08
 - [Docs-First Protocol](docs-first-protocol.md) — `ssot:true` · updated 2026-05-10
-- [GDPR / Privacy Compliance](gdpr-compliance.md) — `ssot:true` · updated 2026-01-01
-- [Risk Register](risk-register.md) — `ssot:true` · updated 2026-01-01
+- [Scaffold Boundary Contract](scaffold-boundary-contract.md) — `ssot:true` · updated 2026-05-13
 
-### Reference (2)
+### Reference (1)
 
 - [Decision Records](decision-records.md) — `ssot:true` · updated 2026-01-01
 
 <!-- END auto-index -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

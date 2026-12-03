@@ -6,7 +6,7 @@ Read when: looking for a playbook, or before authoring one with `cos doc-new --l
 
 > Nav: [docs/](../)
 
-These stack-agnostic playbooks ship with every project; stacks may add their own alongside them.
+Two stack-agnostic playbooks ship with every project; each stack adds its own. The list below is rebuilt from each page's frontmatter.
 
-- [Security Review Playbook](security-review.md) — consistent security review path for risky changes before they are considered complete.
-- [Research & Validation Playbook](research-validation.md) — current-state technical research with source discipline, converted into repo-safe decisions.
+<!-- BEGIN auto-index -->
+<!-- END auto-index -->
