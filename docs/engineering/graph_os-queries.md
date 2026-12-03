@@ -63,7 +63,9 @@ different scales, so the persisted path caps its floor at a
 BGE-M3 0.60 — measured) so a legacy `confidence_min` default can't suppress
 the fast path; `meta.floor` reports the effective value. Run
 `cos brain --reindex` (or `python -m embeddings --reindex`) to populate the
-vectors after a bulk graph change, or `make migrate-embeddings` to cut the
+vectors after a bulk graph change (a node the reindex deleted took its vector
+with it: a database trigger, migration v56, keeps no vector for a node that is
+gone, and v56 swept the ones earlier reindexes had left), or `make migrate-embeddings` to cut the
 whole corpus over to BGE-M3 (re-embed + flip the `.coding-os/.embedding-model`
 active marker; the dual-model bridge keeps search correct mid-migration).
 

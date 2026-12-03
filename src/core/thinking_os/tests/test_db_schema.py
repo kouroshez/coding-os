@@ -134,6 +134,42 @@ class TestSchemaVersioning:
         assert rows[1] == 0  # no ledger rows → inflated value retired to honest zero
         assert rows[2] == 2  # only helpful, non-throttled validations count
 
+    def test_v56_sweeps_orphan_vectors_and_keeps_them_from_returning(self) -> None:
+        from _db_migrations_sweeps import _migrate_v56_sweep_orphan_embeddings
+
+        conn = sqlite3.connect(":memory:")
+        conn.executescript(
+            """
+            CREATE TABLE graph_nodes (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT);
+            CREATE TABLE tasks (task_id TEXT PRIMARY KEY, title TEXT);
+            CREATE TABLE embeddings (id INTEGER PRIMARY KEY, source_table TEXT,
+                source_id INTEGER, embedding BLOB, UNIQUE(source_table, source_id));
+            CREATE TABLE embedding_outbox (id INTEGER PRIMARY KEY, source_table TEXT,
+                source_id INTEGER, UNIQUE(source_table, source_id));
+            INSERT INTO graph_nodes (id, uid) VALUES (1, 'a'), (2, 'b');
+            INSERT INTO tasks (task_id, title) VALUES ('TASK-1', 't');
+            INSERT INTO embeddings (source_table, source_id, embedding) VALUES
+                ('graph_nodes', 1, x'00'), ('graph_nodes', 2, x'00'),
+                ('graph_nodes', 99, x'00'), ('tasks', 1, x'00'), ('tasks', 5, x'00'),
+                ('observations', 3, x'00');
+            INSERT INTO embedding_outbox (source_table, source_id) VALUES
+                ('observations', 3), ('tasks', 1);
+            """
+        )
+        _migrate_v56_sweep_orphan_embeddings(conn)
+
+        def vectors() -> set[tuple[str, int]]:
+            return set(conn.execute("SELECT source_table, source_id FROM embeddings"))
+
+        assert vectors() == {("graph_nodes", 1), ("graph_nodes", 2), ("tasks", 1)}
+        assert set(conn.execute("SELECT source_table, source_id FROM embedding_outbox")) == {
+            ("tasks", 1)
+        }
+        conn.execute("DELETE FROM graph_nodes WHERE id = 2")
+        conn.execute("DELETE FROM tasks")
+        assert vectors() == {("graph_nodes", 1)}
+        conn.close()
+
     def test_version_table_records_description(self, migrated_conn: sqlite3.Connection) -> None:
         row = migrated_conn.execute(
             "SELECT description FROM schema_version WHERE version = 1"
