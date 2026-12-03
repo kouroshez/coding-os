@@ -82,7 +82,9 @@ the Quick Routing block of `docs/00-index.md` and the stack REF codes of
 `<!-- END stack-… -->`), every section index that carries an
 `<!-- BEGIN auto-index -->` fence (rebuilt from its pages' frontmatter, as
 `regen_doc_index.py` does), and `.coding-os.yaml::verify`. Text outside the
-fences is the project's own. `cos remove-stack` also deletes the doc folders it
+fences is the project's own. In the verify map the domains the stacks provide
+(backend, frontend, mobile, docs) are rewritten; a domain the project added
+itself is kept. A page that predates its fence gets a warning instead. `cos remove-stack` also deletes the doc folders it
 leaves empty, and the language config files (`_base/lang/<language>/`) that no
 remaining stack uses, unless the project edited them.
 

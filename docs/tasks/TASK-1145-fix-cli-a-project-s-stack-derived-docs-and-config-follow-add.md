@@ -36,3 +36,4 @@ cos init -t fastapi; cos add-stack nextjs; cos remove-stack nextjs -> cos doc-li
 
 ## Work Log
 - 2026-12-03 [claude]: commit 653a808bb3 — fix(cli): stack-derived docs, indexes and verify map follow add-stack, remove-stack and update
+- 2026-12-03 [claude]: commit 822d3ab3f6 — fix(cli): verify map keeps domains the project added; index order is independent of the filesystem

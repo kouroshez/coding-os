@@ -62,3 +62,45 @@ def test_config_of_a_language_another_stack_uses_stays(tmp_path: Path) -> None:
     (tmp_path / "tsconfig.json").write_bytes(TS_CONFIG.read_bytes())
     assert _remove_nextjs(tmp_path, ("node-express",)) == ()
     assert (tmp_path / "tsconfig.json").exists()
+
+
+def _world(**substitutions: str) -> SimpleNamespace:
+    return SimpleNamespace(substitutions=substitutions)
+
+
+def test_verify_keeps_a_domain_the_project_added(tmp_path: Path) -> None:
+    import yaml
+
+    from cli._stack_docs import _refresh_verify
+
+    config = tmp_path / ".coding-os.yaml"
+    config.write_text(yaml.dump({"verify": {"backend": "old", "e2e": "npx playwright test"}}))
+    world = _world(VERIFY_BACKEND="`cos run lint-backend`", VERIFY_FRONTEND="(none)")
+    assert _refresh_verify(tmp_path, world)
+    assert yaml.safe_load(config.read_text())["verify"] == {
+        "e2e": "npx playwright test",
+        "backend": "cos run lint-backend",
+    }
+
+
+def test_a_page_without_its_fence_is_named(tmp_path: Path, capsys) -> None:
+    from cli._stack_docs import refresh_stack_docs
+
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "00-index.md").write_text("## Quick Routing\n- mine\n")
+    refresh_stack_docs(tmp_path, _world(QUICK_ROUTING="- new"))
+    assert "stack-routing fence" in capsys.readouterr().err
+    assert (tmp_path / "docs" / "00-index.md").read_text() == "## Quick Routing\n- mine\n"
+
+
+def test_index_order_does_not_depend_on_the_walk(tmp_path: Path) -> None:
+    from scripts.regen_doc_index import regenerate
+
+    docs = tmp_path / "engineering"
+    docs.mkdir()
+    header = "<!-- domain:CORE | layer:policy | ssot:true | updated:2026-01-01 -->\n# {}\n"
+    for name in ("zeta", "alpha", "mid"):
+        (docs / f"{name}.md").write_text(header.format(name.title()))
+    (docs / "00-index.md").write_text("<!-- BEGIN auto-index -->\n<!-- END auto-index -->\n")
+    body = regenerate(docs, write=False) or ""
+    assert body.index("alpha.md") < body.index("mid.md") < body.index("zeta.md")

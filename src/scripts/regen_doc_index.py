@@ -121,7 +121,8 @@ def regenerate(directory: Path, *, write: bool = True) -> str | None:
     holds no canonical-frontmatter docs, or its existing index has no
     auto-index fence (hand-written — never ours to rewrite).
     """
-    headers = list_doc_headers(directory, limit=500)
+    # Every page under the directory: a cap would drop the newest before the direct-children filter.
+    headers = list_doc_headers(directory, limit=max(1, sum(1 for _ in directory.rglob("*.md"))))
     headers = [h for h in headers if Path(h["path"]).parent.resolve() == directory.resolve()]
     if not headers:
         print(f"WARN: no canonical-frontmatter docs in {directory} — skipped")
