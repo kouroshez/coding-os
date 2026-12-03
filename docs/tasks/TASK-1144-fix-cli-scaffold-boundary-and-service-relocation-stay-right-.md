@@ -5,12 +5,12 @@ swimlane: cli
 kind: bug
 epic: null
 labels: [ready]
-status: in_progress
+status: complete
 priority: P1
 appetite: 1d
 created: 2026-12-03
 started: 2026-12-03
-completed: null
+completed: 2026-12-03
 agent_session: ses-claude-20261125-165238-7b8d
 depends_on: []
 blocked_by: []
@@ -37,3 +37,6 @@ cos init -t fastapi; cos add-stack nextjs -> scaffold-boundary.yaml has no nextj
 - **Given** any stack, **When** its scaffold-boundary.yaml is read, **Then** it forbids no root that no stack owns (src/ai-service).
 
 ## Work Log
+- 2026-12-03 [claude]: commit 9636252a97 — fix(cli): scaffold boundary and service relocation stay right as a project grows
+- 2026-12-03 [claude]: commit 0db6c2bea2 — fix(cli): relocated globs stay out of skill tables; no stack forbids a root no stack declares
+- 2026-12-03 [claude]: Status transitioned to complete via cos task-done.
