@@ -5,12 +5,12 @@ swimlane: cli
 kind: bug
 epic: null
 labels: [ready]
-status: in_progress
+status: complete
 priority: P1
 appetite: 1d
 created: 2026-12-03
 started: 2026-12-03
-completed: null
+completed: 2026-12-03
 agent_session: ses-claude-20261125-165238-7b8d
 depends_on: []
 blocked_by: []
@@ -37,3 +37,5 @@ cos init -t fastapi; cos add-stack nextjs; cos remove-stack nextjs -> cos doc-li
 ## Work Log
 - 2026-12-03 [claude]: commit 653a808bb3 — fix(cli): stack-derived docs, indexes and verify map follow add-stack, remove-stack and update
 - 2026-12-03 [claude]: commit 822d3ab3f6 — fix(cli): verify map keeps domains the project added; index order is independent of the filesystem
+- 2026-12-03 [claude]: commit 5f98aa72c8 — test(cli): pin the verify merge, the missing-fence warning and the index tie order
+- 2026-12-03 [claude]: Status transitioned to complete via cos task-done.
