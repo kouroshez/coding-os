@@ -202,6 +202,13 @@ def extra_exclude_paths() -> tuple[str, ...]:
     return tuple(part.strip().strip("/") for part in raw.split(",") if part.strip().strip("/"))
 
 
+def default_max_file_bytes() -> int:
+    try:
+        return int(os.environ.get("COS_GRAPH_MAX_FILE_BYTES", "") or 2 * 1024 * 1024)
+    except ValueError:
+        return 2 * 1024 * 1024
+
+
 def is_excluded(
     rel_posix: str,
     exclude_paths: Iterable[str] = DEFAULT_EXCLUDE_PATHS,
@@ -340,10 +347,7 @@ def walk_local(
         raise IngestError(f"path not found or not a directory: {root_path}")
 
     if max_file_bytes is None:
-        try:
-            max_file_bytes = int(os.environ.get("COS_GRAPH_MAX_FILE_BYTES", "") or 2 * 1024 * 1024)
-        except ValueError:
-            max_file_bytes = 2 * 1024 * 1024
+        max_file_bytes = default_max_file_bytes()
 
     include_set = tuple(include)
     exclude_set = set(exclude)

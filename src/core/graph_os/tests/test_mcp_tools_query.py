@@ -306,6 +306,7 @@ def test_resolve_finds_a_qualified_name(seeded_backend):
     for uid, label in (
         ("code:method:pkg/store.py::Store.save", "save"),
         ("code:function:pkg/util.py::slug", "slug"),
+        ("code:method:pkg/shout.py::STORE.SAVE", "SAVE"),
     ):
         seeded_backend.upsert_node(
             GraphNode(uid=uid, kind="function", label=label, file_path=uid.split(":")[2])

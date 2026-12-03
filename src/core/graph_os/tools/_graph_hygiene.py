@@ -7,11 +7,13 @@ never directly (the kernel imports this file at its bottom).
 from __future__ import annotations
 
 import json
+import stat
 import time as _time
 from pathlib import Path
 from typing import Any
 
 from ..backend import BackendUnavailable
+from ..ingest.base import default_max_file_bytes
 from ..test_paths import SQL_FUNCTION, is_test_path, register_sql_function
 from . import graph as _kernel
 from ._graph_envelope import (
@@ -309,10 +311,15 @@ def _git_commit_times_since(root: Path, epoch: int) -> tuple[dict[str, int], str
 
 
 def _changed_since_index(path: Path, indexed_hashes: set[str]) -> bool:
+    # Read only what the walker would: a link, a device or an oversized file
+    # is no longer indexed, so the graph still describes the old file.
     try:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > default_max_file_bytes():
+            return True
         current = text_content_hash(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
-        return True  # gone or unreadable: the graph still describes the old file
+        return True  # gone or unreadable
     return any(digest != current for digest in indexed_hashes)
 
 

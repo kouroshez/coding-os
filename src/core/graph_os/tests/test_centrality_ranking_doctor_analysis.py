@@ -453,6 +453,25 @@ class TestStaleFiles:
 
         assert _ok(graph.cos_graph_stale_files())["stale"] == ["src/edited.py"]
 
+    def test_a_file_turned_into_a_link_is_stale_and_never_read(
+        self, migrated_conn, monkeypatch, tmp_path
+    ) -> None:
+        import subprocess
+
+        repo = tmp_path / "repo"
+        (repo / "src").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "t@t"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "t"], cwd=repo, check=True)
+        (repo / "src" / "endless.py").symlink_to("/dev/zero")
+        subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-qm", "seed"], cwd=repo, check=True)
+        self._index(migrated_conn, [("src/endless.py", 1)])
+        _seed(migrated_conn, monkeypatch, [], [])
+        monkeypatch.setattr(graph, "_repo_root_for_paths", lambda: repo)
+
+        assert _ok(graph.cos_graph_stale_files())["stale"] == ["src/endless.py"]
+
     def test_cannot_answer_without_git_history(self, migrated_conn, monkeypatch, tmp_path) -> None:
         """An empty list is the shape of "nothing is stale" — never return it
         when the question could not be asked."""
