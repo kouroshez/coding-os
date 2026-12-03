@@ -5,12 +5,12 @@ swimlane: infra
 kind: security
 epic: null
 labels: [ready]
-status: in_progress
+status: complete
 priority: P1
 appetite: 1d
 created: 2026-12-03
 started: 2026-12-03
-completed: null
+completed: 2026-12-03
 agent_session: ses-claude-20261125-165238-7b8d
 depends_on: []
 blocked_by: []
@@ -38,3 +38,8 @@ Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: anothe
 - 2026-12-03 [claude]: commit 4a37e1dbac — fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root
 - 2026-12-03 [claude]: commit 13f2a043e3 — fix(hooks): boundary ownership respects nested forbids; only sibling services claim a language
 - 2026-12-03 [claude]: commit 38a728f13d — fix(hooks): boundary patterns respect precise forbids; JS and TS are one language
+- 2026-12-03 [claude]: commit c84e7714e3 — fix(hooks): boundary root is the state dir's project; case and symlink spellings stay checked
+- 2026-12-03 [claude]: commit 53019df177 — fix(hooks): boundary checks both path forms, folds case only where the volume does
+- 2026-12-03 [claude]: commit c65e294108 — fix(hooks): linked hooks find their delegates; relative paths follow the agent's folder
+- 2026-12-03 [claude]: commit 5611abeb — fix(hooks): worktree lookup survives a bad .git file and checks the written path too
+- 2026-12-03 [claude]: Status transitioned to complete via cos task-done.
