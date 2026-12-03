@@ -12,7 +12,8 @@
 #
 # Real Python lives in _enforce_scaffold_boundary.py — Rule 8 forbids
 # heredoc inside `$(...)` with python3 (bash 5.3 deadlock surface).
-# Fail-open by design: parser errors → silent skip + log entry, never block.
+# Fail-open by design: a skipped check (no PyYAML, unreadable or unparsable
+# file) prints a WARN that lands in cos hooks-log with its reason; never blocks.
 set -euo pipefail
 
 source "$(dirname "$0")/cos-env.sh" 2>/dev/null || true
@@ -51,7 +52,7 @@ if [[ ! -f "$PY_DELEGATE" ]]; then
   exit 0
 fi
 
-OUTPUT="$("$(cos_resolve_python)" "$PY_DELEGATE" "$BOUNDARY_FILE" "$REL_PATH" "$PROJECT_ROOT" 2>&1)" || RC=$?
+OUTPUT="$("${COS_PYTHON:-$(cos_resolve_python)}" "$PY_DELEGATE" "$BOUNDARY_FILE" "$REL_PATH" "$PROJECT_ROOT" 2>&1)" || RC=$?
 RC=${RC:-0}
 
 if [[ $RC -eq 2 ]]; then
@@ -62,7 +63,8 @@ fi
 
 if [[ -n "$OUTPUT" ]]; then
   echo "$OUTPUT" >&2
-  cos_log_hook enforce-scaffold-boundary warn "file=${REL_PATH}"
+  REASON="$(printf '%s' "$OUTPUT" | sed -n 's/.*not enforced (\([a-z_]*\)).*/\1/p' | head -1)"
+  cos_log_hook enforce-scaffold-boundary warn "file=${REL_PATH} reason=${REASON:-delegate_rc_${RC}}"
 fi
 
 exit 0

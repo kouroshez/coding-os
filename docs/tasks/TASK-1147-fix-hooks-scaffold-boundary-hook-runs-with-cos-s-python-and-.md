@@ -35,3 +35,4 @@ Attacker: an agent writing outside its stack's lane by Write/Edit. Asset: anothe
 - **Given** the delegate cannot import yaml or parse the file, **When** the hook runs, **Then** a WARN reaches cos hooks-log.
 
 ## Work Log
+- 2026-12-03 [claude]: commit 4a37e1dbac — fix(hooks): scaffold-boundary hook runs with cos's python and owns files by root

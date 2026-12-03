@@ -3,15 +3,34 @@
 from __future__ import annotations
 
 import fnmatch
+import posixpath
 import sys
 from pathlib import Path
+
+# Programming-language files: the only kind a sibling service can claim. Config
+# and data formats (json, yaml, toml, xml, html, css, lock) belong to any stack.
+_SOURCE_SUFFIXES = frozenset(
+    {".py", ".go", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".rb", ".php", ".java"}
+    | {".kt", ".kts", ".scala", ".cs", ".rs", ".dart", ".swift", ".vue", ".svelte", ".astro"}
+)
+_SERVICES = "src/services/"
+
+
+def _under(rel_path: str, root: str) -> bool:
+    root = root.rstrip("/")
+    return rel_path == root or rel_path.startswith(root + "/")
 
 
 def _matches(rel_path: str, pattern: str) -> bool:
     # fnmatch's `**/` needs one more folder; a glob's `**/` also means none.
-    return fnmatch.fnmatch(rel_path, pattern) or fnmatch.fnmatch(
-        rel_path, pattern.replace("/**/", "/")
-    )
+    candidates = {pattern, pattern.replace("/**/", "/")}
+    if pattern.startswith("**/"):
+        candidates.add(pattern[3:])
+    return any(fnmatch.fnmatch(rel_path, candidate) for candidate in candidates)
+
+
+def _claims(stack: dict, suffix: str) -> bool:
+    return any(pattern.endswith("*" + suffix) for pattern in stack.get("file_patterns") or [])
 
 
 def _resolve_owner(stacks: list, rel_path: str) -> dict | None:
@@ -30,51 +49,63 @@ def _resolve_owner(stacks: list, rel_path: str) -> dict | None:
 
 def _root_owner(stacks: list, rel_path: str) -> dict | None:
     # A file no pattern names (manage.py, go.mod, package.json) belongs to the
-    # stack whose root holds it, unless its extension is another stack's own:
-    # a .go file in a Python service stays foreign.
+    # stack whose root holds it, unless a forbid covers it more precisely than
+    # that root: `src/` never owns `src/mobile/`.
+    covering = [
+        len(forbid.rstrip("/"))
+        for stack in stacks
+        for forbid in stack.get("forbids_writing_in") or []
+        if _under(rel_path, forbid)
+    ]
     holders = [
-        (len(root), stack)
+        (len(root.rstrip("/")), root, stack)
         for stack in stacks
         for root in stack.get("roots") or []
-        if rel_path.startswith(root.rstrip("/") + "/")
+        if _under(rel_path, root) and all(length <= len(root.rstrip("/")) for length in covering)
     ]
     if not holders:
         return None
-    owner = max(holders, key=lambda pair: pair[0])[1]
+    _, root, owner = max(holders, key=lambda holder: holder[0])
     suffix = Path(rel_path).suffix
-    for stack in stacks:
-        if (
-            stack is not owner
-            and suffix
-            and any(pattern.endswith("*" + suffix) for pattern in stack.get("file_patterns") or [])
-        ):
+    if root.startswith(_SERVICES) and suffix in _SOURCE_SUFFIXES and not _claims(owner, suffix):
+        # A service keeps a sibling service's language out: rogue.go in fastapi.
+        siblings = [
+            stack
+            for stack in stacks
+            if stack is not owner
+            and any(sibling_root.startswith(_SERVICES) for sibling_root in stack.get("roots") or [])
+        ]
+        if any(_claims(sibling, suffix) for sibling in siblings):
             return None
     return owner
+
+
+def _skip(reason: str, detail: str) -> int:
+    print(f"WARN: scaffold-boundary not enforced ({reason}): {detail}")
+    return 0
 
 
 def main() -> int:
     if len(sys.argv) < 3:
         return 0
     boundary_path = Path(sys.argv[1])
-    rel_path = sys.argv[2]
+    rel_path = posixpath.normpath(sys.argv[2])
 
     try:
         import yaml
     except ImportError:
-        print(f"WARN: scaffold-boundary not enforced: no PyYAML in {sys.executable}")
-        return 0
+        return _skip("no_pyyaml", f"no PyYAML in {sys.executable}")
 
     try:
         data = yaml.safe_load(boundary_path.read_text(encoding="utf-8"))
-    except OSError:
-        return 0
+    except OSError as exc:
+        return _skip("unreadable", f"{boundary_path}: {exc}")
     except yaml.YAMLError as exc:
-        print(f"WARN: scaffold-boundary not enforced: {boundary_path} does not parse ({exc})")
-        return 0
+        return _skip("parse_error", f"{boundary_path} does not parse ({exc})")
 
     stacks = data.get("stacks") if isinstance(data, dict) else None
     if not stacks:
-        return 0
+        return _skip("no_stacks", f"{boundary_path} lists no stacks")
 
     owning_stack = _resolve_owner(stacks, rel_path)
 
@@ -82,18 +113,12 @@ def main() -> int:
     for stack in stacks:
         if owning_stack and stack.get("stack") == owning_stack.get("stack"):
             continue
-        for forbidden_root in stack.get("forbids_writing_in") or []:
-            forbidden = forbidden_root.rstrip("/")
-            if rel_path == forbidden or rel_path.startswith(forbidden + "/"):
-                violator = stack
-                break
-        if violator:
+        if any(_under(rel_path, forbid) for forbid in stack.get("forbids_writing_in") or []):
+            violator = stack
             break
 
-    # Collision (file owned by X but Y forbids the subtree) is a static
-    # config bug, not a per-write concern, and no test checks it. The hook only blocks
-    # writes that are NOT owned by any installed stack AND fall under
-    # another stack's `forbids_writing_in`.
+    # A write is blocked only when no installed stack owns it and another
+    # stack forbids its subtree.
     if owning_stack is None and violator is not None:
         print(
             f"BLOCKED: scaffold-boundary — '{rel_path}' is in a forbidden "

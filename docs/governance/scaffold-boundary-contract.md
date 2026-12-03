@@ -63,12 +63,12 @@ A stack may declare multiple roots only when it legitimately produces files in d
 
 ### `file_patterns`
 
-Globs whose match implies "this stack owns this file"; `**/` also matches no folder, so `src/backend/**/*.py` owns `src/backend/manage.py`. The longest matching pattern wins. A path no pattern matches belongs to the installed stack whose root holds it (the longest root), unless its extension is another installed stack's, so `rogue.go` in a Python service stays foreign. Typical:
+Globs whose match implies "this stack owns this file"; `**/` also matches no folder, so `src/backend/**/*.py` owns `src/backend/manage.py`. The longest matching pattern wins. A path no pattern matches belongs to the stack whose root holds it (the longest root), unless a forbid covers the path more precisely than that root does (`src/` never owns `src/mobile/`). Inside `src/services/<id>/` one exception: a source file in a language the service does not use but a sibling service does (`rogue.go` in a Python service) stays foreign. Config and data files (`package.json`, `*.yaml`) are never foreign. Typical:
 
 | Stack | file_patterns |
 |---|---|
-| nextjs | `src/frontend/**/*.{ts,tsx,js,jsx}` |
-| react-native | `src/mobile/**/*.{ts,tsx}` |
+| nextjs | `src/frontend/**/*.ts`, `src/frontend/**/*.tsx` |
+| react-native | `src/mobile/**/*.ts`, `src/mobile/**/*.tsx` |
 | django | `src/backend/**/*.py` |
 | go-fiber | `src/backend/**/*.go` |
 | fastapi (beside django) | `src/services/fastapi/**/*.py` |
@@ -117,16 +117,18 @@ The consumer project's hook reads `.coding-os/scaffold-boundary.yaml` at runtime
 
 ## Hook integration
 
-`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with the Python the `cos` install uses:
+`enforce-scaffold-boundary.sh` (PreToolUse Write|Edit) runs `_enforce_scaffold_boundary.py` with `$COS_PYTHON`, else the Python the `cos` install uses, on the path normalised to the project:
 
 ```
 on Write/Edit of <path>:
   owner = longest file_patterns match, else the longest root that holds <path>
-          unless <path>'s extension belongs to another installed stack
+          and no more precise forbid covers it (a service keeps a sibling
+          service's source language out)
   if no owner and <path> is under some stack's forbids_writing_in:
     BLOCK
   otherwise allow  (also when the file is missing; a file that does not parse,
-                    or a Python without PyYAML, logs a WARN to `cos hooks-log`)
+                    an unreadable file, or a Python without PyYAML, logs a WARN
+                    with its reason to `cos hooks-log`)
 ```
 
 ## Authoring rules
