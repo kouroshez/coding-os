@@ -169,9 +169,9 @@ def _qualified_name_nodes(backend: GraphBackend, raw: str, limit: int) -> list[G
             SELECT kind, label, uid, file_path, start_line, end_line, signature,
                    lang, doc_blob, ast_hash, content_hash, metadata_json
             FROM graph_nodes
-            WHERE uid GLOB ? OR uid GLOB ? OR uid GLOB ? OR uid GLOB ?
+            WHERE label = ? AND (uid GLOB ? OR uid GLOB ? OR uid GLOB ? OR uid GLOB ?)
             """,
-            patterns,
+            (name, *patterns),
         ).fetchall()
     except Exception as exc:
         logger.debug("qualified-name resolve suppressed: %s", exc)

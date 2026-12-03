@@ -303,24 +303,36 @@ def test_escape_stays_syntax_only_never_html_encodes():
 def test_resolve_finds_a_qualified_name(seeded_backend):
     from graph_os.types import GraphNode
 
-    for uid, label in (
-        ("code:method:pkg/store.py::Store.save", "save"),
-        ("code:function:pkg/util.py::slug", "slug"),
-        ("code:method:pkg/shout.py::STORE.SAVE", "SAVE"),
+    for uid, kind, stub in (
+        ("code:method:pkg/store.py::Store.save", "method", False),
+        ("code:function:pkg/store.py::save", "function", False),
+        ("code:method:pkg/shout.py::STORE.SAVE", "method", False),
+        ("code:method:pkg/nest.py::Outer.Inner.run", "method", False),
+        ("code:function:pkg/util.py::slug", "function", False),
+        ("code:function:util.py::slug", "function", False),
+        ("code:method:pkg/ghost.py::Ghost.walk", "method", True),
     ):
         seeded_backend.upsert_node(
-            GraphNode(uid=uid, kind="function", label=label, file_path=uid.split(":")[2])
+            GraphNode(
+                uid=uid,
+                kind=kind,
+                label=uid.rsplit(".", 1)[-1].rsplit(":", 1)[-1],
+                file_path=uid.split(":")[2],
+                metadata={"stub": True} if stub else {},
+            )
         )
 
-    for query, uid in (
-        ("Store.save", "code:method:pkg/store.py::Store.save"),
-        ("util.slug", "code:function:pkg/util.py::slug"),
-        ("pkg.util.slug", "code:function:pkg/util.py::slug"),
+    for query, uids in (
+        ("Store.save", ["code:method:pkg/store.py::Store.save"]),
+        ("Inner.run", ["code:method:pkg/nest.py::Outer.Inner.run"]),
+        ("pkg.util.slug", ["code:function:pkg/util.py::slug"]),
+        ("util.slug", ["code:function:pkg/util.py::slug", "code:function:util.py::slug"]),
     ):
         data = _assert_ok(graph.cos_graph_resolve(query))
         assert data["strategy"] == "qualified_name", query
-        assert [hit["uid"] for hit in data["results"]] == [uid]
-        assert data["results"][0]["confidence"] == 1.0
+        assert sorted(hit["uid"] for hit in data["results"]) == uids, query
+        assert {hit["confidence"] for hit in data["results"]} == {1.0}
 
-    # `_` is a literal, not LIKE's one-character wildcard.
-    assert _assert_ok(graph.cos_graph_resolve("Store.sav_"))["strategy"] != "qualified_name"
+    # A stub is a name some edge points at, not a symbol; `_` is a literal.
+    for query in ("Ghost.walk", "Store.sav_"):
+        assert _assert_ok(graph.cos_graph_resolve(query))["strategy"] != "qualified_name"

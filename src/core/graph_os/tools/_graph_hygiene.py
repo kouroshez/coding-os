@@ -282,32 +282,25 @@ def cos_graph_dead_code(
     )
 
 
-def _git_commit_times_since(root: Path, epoch: int) -> tuple[dict[str, int], str | None]:
-    # Returns ({path: newest commit time}, error). An error means "cannot
-    # answer" — the caller must say so rather than return an empty list,
-    # because an empty list is the shape of "nothing is stale".
+def _git_files_since(root: Path, epoch: int) -> tuple[set[str], str | None]:
+    # Returns (paths, error). An error means "cannot answer" — the caller must
+    # say so rather than return an empty list, because an empty list is the
+    # shape of "nothing is stale" and would read as reassurance.
     import subprocess
 
     try:
         out = subprocess.run(
-            ["git", "log", f"--since=@{epoch}", "--name-only", "--format=%x00%ct", "--", "."],
+            ["git", "log", f"--since=@{epoch}", "--name-only", "--format=", "--", "."],
             cwd=str(root),
             capture_output=True,
             text=True,
             timeout=30,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        return {}, f"git unavailable: {exc}"
+        return set(), f"git unavailable: {exc}"
     if out.returncode != 0:
-        return {}, (out.stderr or "git log failed").strip()[:200]
-    committed: dict[str, int] = {}
-    commit_time = 0
-    for line in out.stdout.splitlines():
-        if line.startswith("\0"):
-            commit_time = int(line[1:])
-        elif line.strip():
-            committed.setdefault(line, commit_time)  # newest first
-    return committed, None
+        return set(), (out.stderr or "git log failed").strip()[:200]
+    return {line for line in out.stdout.splitlines() if line.strip()}, None
 
 
 def _changed_since_index(path: Path, indexed_hashes: set[str]) -> bool:
@@ -331,8 +324,8 @@ def cos_graph_stale_files(
     """List indexed files committed since the index read them whose content it no longer matches."""
     # Truncation has a flag because the harness knows it truncated. Staleness
     # has none: the graph is complete against its own model while the model is
-    # behind the tree, so every envelope looks clean. A commit after the index
-    # pass only nominates a file: an edit is indexed on save and committed
+    # behind the tree, so every envelope looks clean. A commit since the oldest
+    # index pass only nominates a file: an edit is indexed on save and committed
     # later, so the content hash the index recorded decides.
     top, _ = _clamp_int(top, min_v=1, max_v=5000)
     try:
@@ -359,33 +352,31 @@ def cos_graph_stale_files(
             meta={"source": "graph_os.stale_files", "reason": "nothing indexed yet"},
         )
 
-    indexed: dict[str, int] = {}
     hashes: dict[str, set[str]] = {}
-    for file_path, digest, indexed_at in rows:
-        path = str(file_path)
-        indexed[path] = min(indexed.get(path, int(indexed_at)), int(indexed_at))
-        hashes.setdefault(path, set()).add(str(digest))
-    newest = max(int(row[2]) for row in rows)
+    for file_path, digest, _indexed_at in rows:
+        hashes.setdefault(str(file_path), set()).add(str(digest))
+    indexed_at = [int(row[2]) for row in rows]
+    newest = max(indexed_at)
     root = _kernel._repo_root_for_paths()
-    committed, git_error = _git_commit_times_since(root, min(indexed.values()))
+    committed, git_error = _git_files_since(root, min(indexed_at))
 
     if git_error is not None:
         # No history to compare against is not "nothing is stale".
         return _fail("unavailable", f"cannot answer: {git_error}", retryable=False)
 
+    # n = indexed files touched by a commit since the oldest index pass; each
+    # costs one lstat and at most one capped read.
     stale = sorted(
         path
-        for path, committed_at in committed.items()
-        if path in indexed
-        and committed_at >= indexed[path]
-        and _changed_since_index(root / path, hashes[path])
+        for path in committed
+        if path in hashes and _changed_since_index(root / path, hashes[path])
     )
     now = int(_time.time())
     return _ok(
         {
             "stale": stale[:top],
             "stale_count": len(stale),
-            "indexed_files": len(indexed),
+            "indexed_files": len(hashes),
             "index_age_seconds": now - newest,
             "newest_index_at": newest,
         },

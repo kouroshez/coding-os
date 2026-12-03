@@ -385,14 +385,15 @@ class TestStaleFiles:
     """
 
     @staticmethod
-    def _index(conn, rows):
+    def _index(conn, rows, hashes=None):
         # The migrated schema already owns this table and marks content_hash
         # NOT NULL, so supply it rather than re-declaring a looser shape.
+        hashes = hashes or {}
         conn.executemany(
             "INSERT OR REPLACE INTO file_index_state "
             "(file_path, content_hash, extractor_chain, nodes_written, edges_written, "
             "last_indexed_at) VALUES (?,?,?,?,?,?)",
-            [(path, f"hash-{path}", "test", 0, 0, ts) for path, ts in rows],
+            [(path, hashes.get(path, f"hash-{path}"), "test", 0, 0, ts) for path, ts in rows],
         )
         conn.commit()
 
@@ -435,19 +436,19 @@ class TestStaleFiles:
         subprocess.run(["git", "config", "user.name", "t"], cwd=repo, check=True)
         (repo / "src" / "saved.py").write_text("x = 1\n")
         (repo / "src" / "edited.py").write_text("y = 1\n")
-        # The edit hook indexes on save; the commit lands after the index pass.
-        migrated_conn.executemany(
-            "INSERT OR REPLACE INTO file_index_state "
-            "(file_path, content_hash, extractor_chain, nodes_written, edges_written, "
-            "last_indexed_at) VALUES (?,?,?,?,?,?)",
-            [
-                ("src/saved.py", text_content_hash("x = 1\n"), "test", 0, 0, 1),
-                ("src/edited.py", text_content_hash("y = 0\n"), "test", 0, 0, 1),
-            ],
-        )
-        migrated_conn.commit()
         subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
         subprocess.run(["git", "commit", "-qm", "seed"], cwd=repo, check=True)
+        # saved.py was indexed on save before its commit; edited.py's latest
+        # index pass ran after the commit yet recorded older content (a failed
+        # extraction keeps the old hash), so only the hash can tell.
+        self._index(
+            migrated_conn,
+            [("src/saved.py", 1), ("src/edited.py", 4_000_000_000)],
+            {
+                "src/saved.py": text_content_hash("x = 1\n"),
+                "src/edited.py": text_content_hash("y = 0\n"),
+            },
+        )
         _seed(migrated_conn, monkeypatch, [], [])
         monkeypatch.setattr(graph, "_repo_root_for_paths", lambda: repo)
 

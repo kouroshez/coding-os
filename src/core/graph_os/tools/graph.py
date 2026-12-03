@@ -194,13 +194,15 @@ def cos_graph_resolve(
 ) -> dict[str, Any]:
     """Resolve a natural-language label, path, or partial uid to canonical uids.
 
-    Tries three strategies in order, stopping at the first that yields hits:
+    Tries these strategies in order, stopping at the first that yields hits:
 
     1. Direct uid lookup (when `q` already carries `code:`/`doc:`/`folder:`).
     2. Path-shaped fallback (paths, `::`-separated qualnames) → ``_resolve_uid``.
-    3. FTS5 full-text search over label + signature + doc_blob — handles
+    3. Dotted qualified name (`Class.method`, `module.function`).
+    4. FTS5 full-text search over label + signature + doc_blob — handles
        multi-word natural-language queries like "the dispatcher function"
        far better than the LIKE pattern used by ``cos_graph_query``.
+    5. Plain lexical search, the last resort.
     """
     # W7.1 / R4-09: parity with cos_graph_query — both require q>=2 chars.
     err = _validate_min_chars(q, "q", min_chars=2)

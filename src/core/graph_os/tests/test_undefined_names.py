@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -63,6 +64,15 @@ def test_python_reports_unbound_reads_and_annotation_only_names():
     assert dict(map(tuple, found))["slugify"] == 12
 
 
+def test_python_knows_the_names_3_14_binds_implicitly():
+    from graph_os.extractors._undefined_python import _PYTHON_KNOWN
+
+    assert "__conditional_annotations__" in _PYTHON_KNOWN
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 14), reason="3.14 binds the name; older symtables do not"
+)
 def test_python_does_not_report_its_own_implicit_names():
     source = "import sys\n\nif sys.platform:\n    flag: int = 1\n\nclass C:\n    if True:\n        size: int = 2\n"
     assert python_undefined(source, ast.parse(source)) == []
