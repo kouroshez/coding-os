@@ -144,6 +144,11 @@ def test_an_unreadable_boundary_reaches_the_hooks_log(tmp_path: Path, bare_pytho
     assert "enforce-scaffold-boundary" in log and "reason=parse_error" in log
 
 
+def _case_insensitive(path: Path) -> bool:
+    swapped = Path(str(path.resolve()).swapcase())
+    return swapped.exists() and swapped.samefile(path)
+
+
 @pytest.mark.parametrize(
     "spelling",
     [
@@ -157,8 +162,16 @@ def test_another_spelling_of_the_path_is_still_checked(
     tmp_path: Path, bare_python3: Path, spelling: str
 ) -> None:
     project = _boundary(tmp_path, "django", "nextjs").parent.parent
-    (project / "src" / "mobile").mkdir(parents=True)
+    if spelling.lower() != spelling and not _case_insensitive(project):
+        pytest.skip("another letter case is another folder on this volume")
     result = _run_hook(project, spelling.format(project=project), bare_python3)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_a_folder_differing_only_in_case_opens_no_door(tmp_path: Path, bare_python3: Path) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    (project / "src" / "MOBILE").mkdir(parents=True)
+    result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3)
     assert result.returncode == 2, result.stdout + result.stderr
 
 
@@ -183,6 +196,28 @@ def test_a_forbidden_folder_linked_elsewhere_is_still_checked(
     (project / "src" / "mobile").symlink_to(elsewhere)
     result = _run_hook(project, f"{project}/src/mobile/x.go", bare_python3)
     assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_an_owned_folder_linked_into_a_forbidden_one_is_checked(
+    tmp_path: Path, bare_python3: Path
+) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    (project / "src" / "mobile").mkdir(parents=True)
+    (project / "src" / "frontend").mkdir()
+    (project / "src" / "frontend" / "native").symlink_to(project / "src" / "mobile")
+    result = _run_hook(project, f"{project}/src/frontend/native/x.go", bare_python3)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_a_pr_worktree_of_the_project_is_checked(tmp_path: Path, bare_python3: Path) -> None:
+    project = _boundary(tmp_path, "django", "nextjs").parent.parent
+    (project / ".git" / "worktrees" / "task").mkdir(parents=True)
+    worktree = tmp_path / "worktrees" / "task"
+    worktree.mkdir(parents=True)
+    (worktree / ".git").write_text(f"gitdir: {project}/.git/worktrees/task\n")
+    result = _run_hook(project, f"{worktree}/src/mobile/x.go", bare_python3)
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert _run_hook(project, f"{worktree}/src/backend/x.py", bare_python3).returncode == 0
 
 
 def test_a_write_outside_the_project_reaches_the_hooks_log(

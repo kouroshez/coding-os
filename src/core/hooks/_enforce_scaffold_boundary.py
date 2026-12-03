@@ -102,35 +102,83 @@ def _root_owner(stacks: list, rel_path: str, covering: list[int]) -> dict | None
     return owner
 
 
-def _project_relative(path: str, project_root: str) -> str:
-    # Lexical first, so `src/mobile` stays checked when it is a symlink to a
-    # folder elsewhere; realpath only when that falls outside (Rule 5: /tmp vs
-    # /private/tmp).
+def _project_forms(path: str, project_root: str, fold: bool) -> list[str]:
+    # The name as written and the resolved file are both checked: a symlink
+    # can lead either way across a forbid (Rule 5: /tmp vs /private/tmp).
     full = path if os.path.isabs(path) else os.path.join(project_root, path)
-    relative = os.path.relpath(os.path.normpath(full), os.path.normpath(project_root))
-    if _outside(relative):
-        relative = os.path.relpath(os.path.realpath(full), os.path.realpath(project_root))
-    return Path(relative).as_posix()
+    pairs = [
+        (os.path.normpath(project_root), os.path.normpath(full)),
+        (os.path.realpath(project_root), os.path.realpath(full)),
+    ]
+    checkout = _worktree_of(full, project_root)
+    if checkout:
+        pairs.append((checkout, os.path.realpath(full)))
+    forms: list[str] = []
+    for root, target in pairs:
+        if fold:
+            root, target = root.casefold(), target.casefold()
+        relative = Path(os.path.relpath(target, root)).as_posix()
+        if not _outside(relative) and relative not in forms:
+            forms.append(relative)
+    return forms
+
+
+def _worktree_of(path: str, project_root: str) -> str | None:
+    # A pr-mode worktree is the same project checked out elsewhere: its `.git`
+    # file points into the main repository's `.git/worktrees/`.
+    main_worktrees = os.path.join(os.path.realpath(project_root), ".git", "worktrees") + os.sep
+    current = os.path.dirname(os.path.realpath(path))
+    while True:
+        marker = os.path.join(current, ".git")
+        if os.path.isdir(marker):
+            return None
+        if os.path.isfile(marker):
+            try:
+                gitdir = Path(marker).read_text(encoding="utf-8").partition("gitdir:")[2].strip()
+            except OSError:
+                return None
+            gitdir = os.path.realpath(os.path.join(current, gitdir))
+            return current if gitdir.startswith(main_worktrees) else None
+        parent = os.path.dirname(current)
+        if parent == current:
+            return None
+        current = parent
 
 
 def _outside(rel_path: str) -> bool:
     return rel_path == ".." or rel_path.startswith("../")
 
 
-def _on_disk_case(project_root: str, rel_path: str) -> str:
-    # A case-insensitive volume writes `src/Mobile/x.go` into `src/mobile/`.
-    current = project_root
-    parts = []
-    for part in rel_path.split("/"):
-        try:
-            entries = os.listdir(current)
-        except OSError:
-            entries = []
-        if part not in entries:
-            part = next((entry for entry in entries if entry.casefold() == part.casefold()), part)
-        parts.append(part)
-        current = os.path.join(current, part)
-    return "/".join(parts)
+def _case_insensitive(project_root: str) -> bool:
+    root = os.path.realpath(project_root)
+    try:
+        return root.swapcase() != root and os.path.samefile(root, root.swapcase())
+    except OSError:
+        return False
+
+
+def _folded(stacks: list) -> list:
+    keys = ("roots", "file_patterns", "forbids_writing_in")
+    return [
+        {**stack, **{key: [str(item).casefold() for item in stack.get(key) or []] for key in keys}}
+        for stack in stacks
+    ]
+
+
+def _violation(stacks: list, rel_path: str) -> dict | None:
+    # A write is blocked only when no installed stack owns it and another
+    # stack forbids its subtree.
+    owning_stack = _resolve_owner(stacks, rel_path)
+    if owning_stack is not None:
+        return None
+    return next(
+        (
+            stack
+            for stack in stacks
+            if any(_under(rel_path, forbid) for forbid in stack.get("forbids_writing_in") or [])
+        ),
+        None,
+    )
 
 
 def _skip(reason: str, detail: str) -> int:
@@ -142,10 +190,10 @@ def main() -> int:
     if len(sys.argv) < 4:
         return 0
     boundary_path = Path(sys.argv[1])
-    rel_path = _project_relative(sys.argv[2], sys.argv[3])
-    if _outside(rel_path):
+    fold = _case_insensitive(sys.argv[3])
+    rel_paths = _project_forms(sys.argv[2], sys.argv[3], fold)
+    if not rel_paths:
         return _skip("outside_project", f"{sys.argv[2]} is outside {sys.argv[3]}")
-    rel_path = _on_disk_case(sys.argv[3], rel_path)
 
     try:
         import yaml
@@ -162,28 +210,20 @@ def main() -> int:
     stacks = data.get("stacks") if isinstance(data, dict) else None
     if not stacks:
         return _skip("no_stacks", f"{boundary_path} lists no stacks")
+    if fold:
+        # A case-insensitive volume writes `src/Mobile/x.go` into `src/mobile/`.
+        stacks = _folded(stacks)
 
-    owning_stack = _resolve_owner(stacks, rel_path)
-
-    violator = None
-    for stack in stacks:
-        if owning_stack and stack.get("stack") == owning_stack.get("stack"):
-            continue
-        if any(_under(rel_path, forbid) for forbid in stack.get("forbids_writing_in") or []):
-            violator = stack
-            break
-
-    # A write is blocked only when no installed stack owns it and another
-    # stack forbids its subtree.
-    if owning_stack is None and violator is not None:
-        print(
-            f"BLOCKED: scaffold-boundary — '{rel_path}' is in a forbidden "
-            f"subtree declared by stack '{violator.get('stack')}' "
-            f"(forbids_writing_in: {violator.get('forbids_writing_in')}). "
-            f"Edit allowed only by the stack that owns this root."
-        )
-        return 2
-
+    for rel_path in rel_paths:
+        violator = _violation(stacks, rel_path)
+        if violator is not None:
+            print(
+                f"BLOCKED: scaffold-boundary — '{rel_path}' is in a forbidden "
+                f"subtree declared by stack '{violator.get('stack')}' "
+                f"(forbids_writing_in: {violator.get('forbids_writing_in')}). "
+                f"Edit allowed only by the stack that owns this root."
+            )
+            return 2
     return 0
 
 
