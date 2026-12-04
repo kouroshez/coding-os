@@ -142,6 +142,8 @@ class TestSchemaVersioning:
             """
             CREATE TABLE graph_nodes (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT);
             CREATE TABLE tasks (task_id TEXT PRIMARY KEY, title TEXT);
+            CREATE TABLE document_chunks (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT);
+            INSERT INTO document_chunks (id, content) VALUES (7, 'c');
             CREATE TABLE embeddings (id INTEGER PRIMARY KEY, source_table TEXT,
                 source_id INTEGER, embedding BLOB, UNIQUE(source_table, source_id));
             CREATE TABLE embedding_outbox (id INTEGER PRIMARY KEY, source_table TEXT,
@@ -151,6 +153,7 @@ class TestSchemaVersioning:
             INSERT INTO embeddings (source_table, source_id, embedding) VALUES
                 ('graph_nodes', 1, x'00'), ('graph_nodes', 2, x'00'),
                 ('graph_nodes', 99, x'00'), ('tasks', 1, x'00'), ('tasks', 5, x'00'),
+                ('document_chunks', 7, x'00'), ('document_chunks', 8, x'00'),
                 ('observations', 3, x'00');
             INSERT INTO embedding_outbox (source_table, source_id) VALUES
                 ('observations', 3), ('tasks', 1);
@@ -161,14 +164,33 @@ class TestSchemaVersioning:
         def vectors() -> set[tuple[str, int]]:
             return set(conn.execute("SELECT source_table, source_id FROM embeddings"))
 
-        assert vectors() == {("graph_nodes", 1), ("graph_nodes", 2), ("tasks", 1)}
+        assert vectors() == {
+            ("graph_nodes", 1),
+            ("graph_nodes", 2),
+            ("tasks", 1),
+            ("document_chunks", 7),
+        }
         assert set(conn.execute("SELECT source_table, source_id FROM embedding_outbox")) == {
             ("tasks", 1)
         }
         conn.execute("DELETE FROM graph_nodes WHERE id = 2")
         conn.execute("DELETE FROM tasks")
+        conn.execute("DELETE FROM document_chunks")
         assert vectors() == {("graph_nodes", 1)}
         conn.close()
+
+    def test_a_migrated_database_deletes_vectors_with_their_rows(
+        self, migrated_conn: sqlite3.Connection
+    ) -> None:
+        triggers = {
+            row[0]
+            for row in migrated_conn.execute("SELECT name FROM sqlite_master WHERE type='trigger'")
+        }
+        assert {
+            "graph_nodes_embedding_ad",
+            "tasks_embedding_ad",
+            "document_chunks_embedding_ad",
+        } <= triggers
 
     def test_version_table_records_description(self, migrated_conn: sqlite3.Connection) -> None:
         row = migrated_conn.execute(

@@ -36,6 +36,7 @@ def _migrate_v55_drop_cognition_tables(conn: sqlite3.Connection) -> None:
 _V56_VECTOR_LIFETIME = (
     ("graph_nodes", "id"),
     ("tasks", "rowid"),
+    ("document_chunks", "id"),
 )
 
 
@@ -48,15 +49,16 @@ def _migrate_v56_sweep_orphan_embeddings(conn: sqlite3.Connection) -> None:
         if store not in tables:
             continue
         for (source,) in conn.execute(f"SELECT DISTINCT source_table FROM {store}").fetchall():
-            if source in tables:
-                quoted = '"' + source.replace('"', '""') + '"'
+            quoted = '"' + source.replace('"', '""') + '"'
+            orphaned = f"source_id NOT IN (SELECT rowid FROM {quoted})" if source in tables else "1"
+            try:
                 cursor = conn.execute(
-                    f"DELETE FROM {store} WHERE source_table = ? "
-                    f"AND source_id NOT IN (SELECT rowid FROM {quoted})",
-                    (source,),
+                    f"DELETE FROM {store} WHERE source_table = ? AND {orphaned}", (source,)
                 )
-            else:
-                cursor = conn.execute(f"DELETE FROM {store} WHERE source_table = ?", (source,))
+            except sqlite3.OperationalError as exc:
+                # A WITHOUT ROWID or unloadable virtual table: keep its rows.
+                logger.debug("v56 skipped %s rows of %s: %s", store, source, exc)
+                continue
             swept += cursor.rowcount or 0
     for source, key in _V56_VECTOR_LIFETIME:
         if source in tables:

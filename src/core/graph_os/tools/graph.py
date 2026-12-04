@@ -240,15 +240,11 @@ def cos_graph_resolve(
             strategy = "path_resolve"
 
     if not candidates and not looks_pathlike and _looks_like_label(candidate) and "." in candidate:
-        candidates = [
-            node
-            for node in _qualified_name_nodes(be, candidate, int(top))
-            if kinds_set is None or node.kind in kinds_set
-        ]
+        candidates = _qualified_name_nodes(be, candidate, int(top), kinds_set)
         if candidates:
             strategy = "qualified_name"
 
-    # Strategy 3: FTS5 — only when path-resolve missed.
+    # Strategy 4: FTS5 — only when nothing above matched.
     if not candidates:
         sqlite_conn = getattr(be, "_conn", None)
         if sqlite_conn is not None:
@@ -285,7 +281,7 @@ def cos_graph_resolve(
             except Exception as exc:
                 logger.debug("fts5 resolve suppressed: %s", exc)
 
-    # Strategy 4 (fallback): plain lexical search — last resort.
+    # Strategy 5 (fallback): plain lexical search — last resort.
     if not candidates:
         candidates = _lexical_search(
             be,

@@ -146,7 +146,9 @@ def _resolve_uid(backend: GraphBackend, raw_uid: str) -> tuple[GraphNode | None,
     return None, tried, "not_found"
 
 
-def _qualified_name_nodes(backend: GraphBackend, raw: str, limit: int) -> list[GraphNode]:
+def _qualified_name_nodes(
+    backend: GraphBackend, raw: str, limit: int, kinds: set[str] | None = None
+) -> list[GraphNode]:
     # `Class.method`, `Outer.Class.method` or `module.function`: a uid ends in
     # `::<qualified name>`, and a module path is the file's path without suffix.
     # GLOB, not LIKE: names are case-sensitive, and a label-shaped query holds
@@ -156,6 +158,8 @@ def _qualified_name_nodes(backend: GraphBackend, raw: str, limit: int) -> list[G
     module, _, name = raw.rpartition(".")
     if sqlite_conn is None or row_to_node is None or not module or not name:
         return []
+    if any(char in raw for char in "*?[]"):
+        return []  # a GLOB wildcard would turn the lookup into a scan of everything
     module_path = f"{module.replace('.', '/')}.*::{name}"
     patterns = (
         f"*::{raw}",
@@ -179,7 +183,9 @@ def _qualified_name_nodes(backend: GraphBackend, raw: str, limit: int) -> list[G
     nodes = [
         node
         for node in (row_to_node(row) for row in rows)
-        if node is not None and not (node.metadata or {}).get("stub")
+        if node is not None
+        and not (node.metadata or {}).get("stub")
+        and (kinds is None or node.kind in kinds)
     ]
     return sorted(nodes, key=_KIND_RESOLVE_RANK)[:limit]
 

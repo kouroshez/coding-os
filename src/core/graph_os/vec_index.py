@@ -42,13 +42,18 @@ def _index_dim(conn) -> int | None:
     return row[0] // 4
 
 
-def _graph_node_count(conn) -> int:
+def _vector_mark(conn, dim: int | None = None) -> tuple[int, int]:
+    # Count alone misses a swap: a deleted node takes its vector (migration
+    # v56) and its replacement adds one, so only the newest id shows it.
     try:
-        return conn.execute(
-            "SELECT COUNT(*) FROM embeddings WHERE source_table='graph_nodes'"
-        ).fetchone()[0]
+        count, newest = conn.execute(
+            "SELECT COUNT(*), COALESCE(MAX(source_id), 0) FROM embeddings "
+            "WHERE source_table='graph_nodes' AND (? IS NULL OR LENGTH(embedding) = ? * 4)",
+            (dim, dim),
+        ).fetchone()
+        return int(count), int(newest)
     except Exception:
-        return 0
+        return 0, 0
 
 
 # ---------------------------------------------------------------------------
@@ -109,10 +114,12 @@ def _hnsw_build(conn) -> dict:
             idx.add(np.array(keys, dtype=np.int64), np.vstack(vecs))
             n += len(keys)
     path = _hnsw_path(conn)
+    mark = _vector_mark(conn)
     if path:
         with contextlib.suppress(Exception):
             idx.save(path)
-    _HNSW_CACHE[path or id(conn)] = (idx, n)
+            Path(path + ".mark").write_text(f"{mark[0]} {mark[1]}", encoding="utf-8")
+    _HNSW_CACHE[path or id(conn)] = (idx, mark)
     return {"status": "ok", "rows": n, "dim": dim, "backend": "usearch-hnsw"}
 
 
@@ -120,16 +127,17 @@ def _hnsw_load(conn):
     from usearch.index import Index
 
     key = _hnsw_path(conn) or id(conn)
-    count = _graph_node_count(conn)
+    mark = _vector_mark(conn)
     cached = _HNSW_CACHE.get(key)
-    if cached and cached[1] == count:
+    if cached and cached[1] == mark:
         return cached[0]
     path = _hnsw_path(conn)
     if path and Path(path).exists():
         try:
+            saved = Path(path + ".mark").read_text(encoding="utf-8").split()
             idx = Index.restore(path)
-            if idx is not None and len(idx) == count:
-                _HNSW_CACHE[key] = (idx, count)
+            if idx is not None and tuple(map(int, saved)) == mark:
+                _HNSW_CACHE[key] = (idx, mark)
                 return idx
         except Exception as exc:
             logger.debug("hnsw restore failed (%s); rebuilding", exc)
@@ -200,6 +208,16 @@ def _vec0_exists(conn) -> bool:
     )
 
 
+def _vec0_mark(conn) -> tuple[int, int]:
+    try:
+        count, newest = conn.execute(
+            f"SELECT COUNT(*), COALESCE(MAX(rowid), 0) FROM {_VEC_TABLE}_rowids"
+        ).fetchone()
+        return int(count), int(newest)
+    except Exception:
+        return -1, -1
+
+
 def _vec0_build(conn) -> dict:
     if not ensure_loaded(conn):
         return {"status": "unavailable", "rows": 0}
@@ -230,7 +248,8 @@ def _vec0_knn(conn, query_blob: bytes, k: int) -> list[tuple[int, float]] | None
     if not ensure_loaded(conn):
         return None
     try:
-        if not _vec0_exists(conn) and _vec0_build(conn).get("status") != "ok":
+        stale = not _vec0_exists(conn) or _vec0_mark(conn) != _vector_mark(conn, _index_dim(conn))
+        if stale and _vec0_build(conn).get("status") != "ok":
             return None
         rows = conn.execute(
             f"SELECT rowid, distance FROM {_VEC_TABLE} "

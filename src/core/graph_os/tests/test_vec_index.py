@@ -80,3 +80,24 @@ class TestVecIndex:
         _seed(migrated_conn, {1: [1, 0, 0, 0, 0, 0, 0, 0], 2: [0, 1, 0, 0, 0, 0, 0, 0]})
         rep = vec_index.rebuild(migrated_conn)
         assert rep.get("backend") == "usearch-hnsw" and rep["rows"] == 2
+
+
+@pytest.mark.parametrize("backend", ["usearch", "sqlite-vec"])
+def test_a_swapped_vector_is_found_after_a_reindex(migrated_conn, monkeypatch, backend):
+    # A deleted node takes its vector with it; its replacement brings the
+    # count back, so a count-keyed index would keep serving the dead id.
+    if backend == "usearch" and not vec_index.has_usearch():
+        pytest.skip("usearch unavailable")
+    if backend == "sqlite-vec":
+        if not vec_index.is_vec_available():
+            pytest.skip("sqlite-vec unavailable")
+        monkeypatch.setattr(vec_index, "has_usearch", lambda: False)
+    _seed(migrated_conn, {1: [1, 0, 0, 0], 2: [0, 1, 0, 0]})
+    query = _unit_blob([0, 0, 1, 0])
+    assert vec_index.knn(migrated_conn, query, k=1) is not None
+
+    migrated_conn.execute("DELETE FROM graph_nodes WHERE id = 1")
+    _seed(migrated_conn, {3: [0, 0, 1, 0]})
+
+    out = vec_index.knn(migrated_conn, query, k=1)
+    assert out is not None and out[0][0] == 3

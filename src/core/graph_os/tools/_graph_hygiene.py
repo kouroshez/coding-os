@@ -304,11 +304,12 @@ def _git_files_since(root: Path, epoch: int) -> tuple[set[str], str | None]:
 
 
 def _changed_since_index(path: Path, indexed_hashes: set[str]) -> bool:
-    # Read only what the walker would: a link, a device or an oversized file
-    # is no longer indexed, so the graph still describes the old file.
+    # Never read a link, a device or a file past the walker's cap (0 = none):
+    # the walker skips the first and last, so the graph describes the old file.
+    limit = default_max_file_bytes()
     try:
         info = path.lstat()
-        if not stat.S_ISREG(info.st_mode) or info.st_size > default_max_file_bytes():
+        if not stat.S_ISREG(info.st_mode) or (limit and info.st_size > limit):
             return True
         current = text_content_hash(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):

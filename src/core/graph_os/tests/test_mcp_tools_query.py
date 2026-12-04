@@ -333,6 +333,9 @@ def test_resolve_finds_a_qualified_name(seeded_backend):
         assert sorted(hit["uid"] for hit in data["results"]) == uids, query
         assert {hit["confidence"] for hit in data["results"]} == {1.0}
 
+    narrowed = _assert_ok(graph.cos_graph_resolve("Store.save", kinds=["function"]))
+    assert narrowed["strategy"] != "qualified_name"
+
     # A stub is a name some edge points at, not a symbol; `_` is a literal.
     for query in ("Ghost.walk", "Store.sav_"):
         assert _assert_ok(graph.cos_graph_resolve(query))["strategy"] != "qualified_name"

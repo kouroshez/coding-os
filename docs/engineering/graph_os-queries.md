@@ -64,8 +64,10 @@ BGE-M3 0.60 — measured) so a legacy `confidence_min` default can't suppress
 the fast path; `meta.floor` reports the effective value. Run
 `cos brain --reindex` (or `python -m embeddings --reindex`) to populate the
 vectors after a bulk graph change (a node the reindex deleted took its vector
-with it: a database trigger, migration v56, keeps no vector for a node that is
-gone, and v56 swept the ones earlier reindexes had left), or `make migrate-embeddings` to cut the
+with it: migration v56 adds a delete trigger on `graph_nodes`, `tasks` and
+`document_chunks`, and swept the vectors earlier deletes had left; the freed
+pages are reused, and only a VACUUM shrinks the file. Both ANN indexes rebuild
+when the vector count or the newest vector id changes), or `make migrate-embeddings` to cut the
 whole corpus over to BGE-M3 (re-embed + flip the `.coding-os/.embedding-model`
 active marker; the dual-model bridge keeps search correct mid-migration).
 

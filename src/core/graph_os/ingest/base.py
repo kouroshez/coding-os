@@ -204,7 +204,7 @@ def extra_exclude_paths() -> tuple[str, ...]:
 
 def default_max_file_bytes() -> int:
     raw = os.environ.get("COS_GRAPH_MAX_FILE_BYTES", "").strip()
-    return int(raw) if raw.isdigit() else 2 * 1024 * 1024
+    return int(raw) if raw.isdecimal() else 2 * 1024 * 1024
 
 
 def is_excluded(
