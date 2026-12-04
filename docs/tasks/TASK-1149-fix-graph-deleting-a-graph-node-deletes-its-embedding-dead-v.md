@@ -5,12 +5,12 @@ swimlane: infra
 kind: bug
 epic: null
 labels: [graph, schema, ready]
-status: in_progress
+status: complete
 priority: P1
 appetite: 1d
 created: 2026-12-03
 started: 2026-12-03
-completed: null
+completed: 2026-12-03
 agent_session: ses-claude-20261125-165238-7b8d
 depends_on: []
 blocked_by: []
@@ -38,3 +38,9 @@ sqlite3 .coding-os/coding-os.db "select count(*) from embeddings e where source_
 - 2026-12-03 [claude]: commit c65e294108 — fix(hooks): linked hooks find their delegates; relative paths follow the agent's folder
 - 2026-12-03 [claude]: commit a3874ff7f4 — fix(graph): stale-files reads only what the walker would; qualified lookup is case-sensitive
 - 2026-12-03 [claude]: v56 in new _db_migrations_sweeps.py with v55 moved out (_db_migrations.py 2357→2349, under its 2360 ratchet). Generic…
+- 2026-12-03 [claude]: commit 0590a53082 — fix(db): v56 sweeps vectors whose source is gone; graph nodes and tasks take theirs on delete
+- 2026-12-03 [claude]: commit 7df56d094a — fix(graph): keep ingest/base.py within its 500-line budget
+- 2026-12-03 [claude]: Correction: c65e2941 and a3874ff7, 7df56d09 above were logged here while this task held the marker; they belong to…
+- 2026-12-04 [claude]: commit 9eaeac8ecd — fix(graph): vector indexes rebuild on a swapped vector; chunks lose theirs on delete
+- 2026-12-04 [claude]: AC3 on the live .coding-os/coding-os.db after re-running v56 (idempotent) for the chunk trigger: orphans 0 for…
+- 2026-12-04 [claude]: Status transitioned to complete via cos task-done.
