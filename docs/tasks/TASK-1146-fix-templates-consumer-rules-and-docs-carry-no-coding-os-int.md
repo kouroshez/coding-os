@@ -5,12 +5,12 @@ swimlane: templates
 kind: bug
 epic: null
 labels: [ready, template-update]
-status: in_progress
+status: complete
 priority: P2
 appetite: 1d
 created: 2026-12-03
 started: 2026-12-03
-completed: null
+completed: 2026-12-03
 agent_session: ses-claude-20261125-165238-7b8d
 depends_on: []
 blocked_by: []
@@ -35,3 +35,6 @@ A fresh nextjs render loads .claude/rules/test-discipline.md, which says "~8,510
 ## Work Log
 - 2026-12-03 [claude]: commit 610090d29d — fix(templates): consumer rules and docs carry no coding-os internals
 - 2026-12-03 [claude]: commit 3ed0f423b7 — fix(hooks): scaffold-boundary hook runs with cos's python; rules and docs drop coding-os paths
+- 2026-12-03 [claude]: commit 9a73e96b43 — fix(templates): boundary docs state what the hook does today; interpreter change gets its own task
+- 2026-12-04 [claude]: commit e7adae45d6 — chore(tasks): close TASK-1148
+- 2026-12-04 [claude]: Status transitioned to complete via cos task-done.
